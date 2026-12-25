@@ -83,10 +83,12 @@ object Engine {
 
     private suspend fun run() {
         val demo = prefs.demo
-        if (demo && pretend.sessions.value.isEmpty()) System.currentTimeMillis().let { pretend.fillDemo(it); pretendLog.fillDemo(it) }
+        if (demo) System.currentTimeMillis().let { pretend.fillDemo(it); pretendLog.fillDemo(it) }
         val book = if (demo) pretend else real
         val log = if (demo) pretendLog else realLog
         recorder = Recorder(book::sample) { s -> book.end(s); if (!demo && s.kind == Kind.DRIVE && !s.trivial) nameIt(book, s.start, start = false) }
+        // Android restarted the app mid-drive: carry on with the same recording.
+        if (!demo) System.currentTimeMillis().let { now -> real.sessions.value.firstOrNull()?.takeIf { now - it.end in 0 until Recorder.GAP }?.let { recorder.resume(it, now); shareSession() } }
         var patient = false
         try {
             while (true) {

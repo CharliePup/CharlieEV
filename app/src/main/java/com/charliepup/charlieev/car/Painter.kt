@@ -27,6 +27,8 @@ class Painter(context: Context) {
     private val tabs = ArrayList<Pair<RectF, CarPage>>()
     private val path = Path()
     private val o = RectF()
+    /** The height of the whole picture, so corners and margins match between big and small cards. */
+    private var unit = 720f
 
     private fun font(c: Context, id: Int, other: Typeface) = try { ResourcesCompat.getFont(c, id) ?: other } catch (_: Exception) { other }
 
@@ -40,6 +42,7 @@ class Painter(context: Context) {
         p.shader = LinearGradient(0f, 0f, c.width * 0.6f, max(1f, c.height.toFloat()), k.glow, k.ground, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, c.width.toFloat(), c.height.toFloat(), p); p.shader = null
         if (area.width() < 80 || area.height() < 80) return
+        unit = min(area.width(), area.height()).toFloat()
         val w = area.width().toFloat(); val h = area.height().toFloat(); val pad = min(w, h) * 0.03f
         val body = RectF(area.left + pad, area.top + h * 0.125f, area.right - pad, area.bottom - pad)
         val d = TileData(st.snapshot, st.session, units, now, usual)
@@ -162,9 +165,9 @@ class Painter(context: Context) {
                 s[Sig.CABIN_C]?.let { block(c, x[0], "In ${u.temp(it).roundToInt()}°", warm(k, it)) } ?: dash(c, x[0]); s[Sig.OUTSIDE_C]?.let { block(c, x[1], "Out ${u.temp(it).roundToInt()}°", warm(k, it)) } }
             Tile.CELLS, Tile.CELL_DELTA -> { label(); if (s.cells.isEmpty()) dash(c, under) else {
                 val num = under.height() * 0.24f; heat(c, RectF(under.left, under.top, under.right, under.bottom - num * 1.35f), s.cells.values, 16)
-                val e = text(c, v.value, b.left, b.bottom, num, color(v), bold); text(c, "mV spread", e + num * 0.25f, b.bottom, num * 0.62f, k.muted, medium) } }
+                val e = text(c, v.value, b.left, b.bottom, num, color(v), bold); fit(c, "mV spread", e + num * 0.25f, b.bottom, num * 0.62f, b.right - e - num * 0.25f, k.muted, medium) } }
             Tile.PACK -> { label(); listOf(v.value to "V", (s[Sig.PACK_A]?.roundToInt()?.toString() ?: "–") to "A", (s.powerKw?.let { "%.1f".format(it) } ?: "–") to "kW").forEachIndexed { i, (n, un) ->
-                val y = under.top + under.height() * (0.28f + i * 0.345f); val z = under.height() * 0.27f; val e = fit(c, n, b.left, y, z, b.width() * 0.72f, if (v.stale) k.muted else k.ink, bold); text(c, un, e + z * 0.2f, y, z * 0.6f, k.muted, medium) } }
+                val y = under.top + under.height() * (0.28f + i * 0.345f); val z = under.height() * 0.27f; val e = fit(c, n, b.left, y, z, b.width() - z * 1.15f, if (v.stale) k.muted else k.ink, bold); text(c, un, e + z * 0.2f, y, z * 0.6f, k.muted, medium) } }
             Tile.PACK_TEMP, Tile.HEATER -> {
                 val pts = Trends.since(trend, d.now - 1_800_000, 60); val lines = if (t == Tile.HEATER) listOf(Line(pts.mapNotNull { x -> x.heater?.let { x.t to it } }, k.draw)) else tempLines(pts)
                 val eta = if (t == Tile.HEATER) Trends.minutesToWarm(trend)?.let { "${u.temp(Trends.WARM_C).roundToInt()}° in $it min" } else null
@@ -174,7 +177,14 @@ class Painter(context: Context) {
             Tile.LIGHTS -> { label(); lamp(c, under, v) }
             Tile.TRIP -> { val x = d.session?.takeIf { it.kind == Kind.DRIVE }; val end = value(c, b, v.label, v.value, v.unit, "", color(v), null); if (x != null) { val z = b.height() * 0.13f
                 fit(c, "%.1f kWh used".format(x.netKwh), b.left, end + z * 0.9f, z, b.width(), k.ink, medium); fit(c, Tile.duration(x.seconds), b.left, end + z * 2.3f, z, b.width(), k.muted, medium) } }
-            Tile.POWER -> { val kw = s.powerKw ?: 0.0; value(c, b, v.label, v.value, v.unit, v.detail, if (v.stale) k.muted else if (kw < -0.5) k.regen else if (kw > 0.5) k.draw else k.ink, t.bar(d)) }
+            Tile.POWER, Tile.SPEED -> { val kw = s.powerKw ?: 0.0; val col = if (t == Tile.SPEED) color(v) else if (v.stale) k.muted else if (kw < -0.5) k.regen else if (kw > 0.5) k.draw else k.ink
+                val end = value(c, b, v.label, v.value, v.unit, v.detail, col, t.bar(d)); val pts = Trends.since(trend, d.now - 300_000, 60)
+                // The last five minutes, in the space above the bar.
+                val room = RectF(b.left, end, b.right, b.bottom - b.height() * 0.17f)
+                if (room.height() > b.height() * 0.16f) plot(c, room, listOf(Line(pts.mapNotNull { x -> (if (t == Tile.POWER) x.kw else x.kmh)?.let { x.t to it } }, k.muted)), false) }
+            Tile.AUX -> value(c, b, v.label, v.value, v.unit, s[Sig.AUX_SOC]?.let { "${it.roundToInt()}% charged" } ?: v.detail, color(v), t.bar(d))
+            Tile.RANGE, Tile.ENERGY -> value(c, b, v.label, v.value, v.unit, if (t == Tile.RANGE) s[Sig.ENERGY_KWH]?.let { "%.0f kWh left".format(it) } ?: "" else "", color(v), t.bar(d))
+            Tile.EFFICIENCY -> value(c, b, v.label, v.value, v.unit, "usually %.1f".format(u.efficiency(d.usualKmPerKwh)), color(v), t.bar(d))
             else -> value(c, b, v.label, v.value, v.unit, v.detail, color(v), t.bar(d))
         }
     }
@@ -205,7 +215,7 @@ class Painter(context: Context) {
     // ---- pieces ----
 
     /** Returns the space inside the card. */
-    private fun card(c: Canvas, r: RectF): RectF { val q = min(r.width(), r.height()) * 0.1f; p.color = k.card; p.style = Paint.Style.FILL; c.drawRoundRect(r, q * 1.1f, q * 1.1f, p); return RectF(r.left + q, r.top + q, r.right - q, r.bottom - q) }
+    private fun card(c: Canvas, r: RectF): RectF { val q = min(min(r.width(), r.height()) * 0.1f, unit * 0.035f); p.color = k.card; p.style = Paint.Style.FILL; c.drawRoundRect(r, q * 1.15f, q * 1.15f, p); return RectF(r.left + q, r.top + q, r.right - q, r.bottom - q) }
 
     private fun cells(r: RectF, cols: Int, rows: Int, gap: Float): List<RectF> {
         val w = (r.width() - gap * (cols - 1)) / cols; val h = (r.height() - gap * (rows - 1)) / rows
@@ -220,7 +230,7 @@ class Painter(context: Context) {
 
     /** Open at the bottom, like a gauge. [from]: a mark where the charge began. */
     private fun ring(c: Canvas, r: RectF, x: Double, col: Int, value: String, unit: String, from: Double?, stale: Boolean = false) {
-        val s = min(r.width(), r.height() * 1.12f); val w = s * 0.1f; val cx = r.centerX(); val cy = r.top + s / 2
+        val s = min(r.width(), r.height() * 1.12f); val w = s * 0.1f; val cx = r.centerX(); val cy = r.centerY() + s * 0.06f
         o.set(cx - s / 2 + w / 2, cy - s / 2 + w / 2, cx + s / 2 - w / 2, cy + s / 2 - w / 2)
         p.style = Paint.Style.STROKE; p.strokeWidth = w; p.strokeCap = Paint.Cap.ROUND
         p.color = k.off; c.drawArc(o, 135f, 270f, false, p)

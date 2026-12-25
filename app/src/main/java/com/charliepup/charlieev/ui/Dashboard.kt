@@ -85,12 +85,13 @@ import kotlin.math.roundToInt
     val tint = when { v.stale || v.value == "–" -> c.muted; t == Tile.POWER -> { val k = d.s.powerKw ?: 0.0; if (k < -0.5) c.regen else if (k > 0.5) c.draw else c.ink }
         t == Tile.PACK_TEMP -> Color(Painter.warm(c.raw, d.s[Sig.TEMP_MIN] ?: 25.0)); else -> c.of(v) }
     Column(Modifier.weight(1f).height(126.dp).clip(CardShape).background(c.card).padding(16.dp).semantics(mergeDescendants = true) {}) {
-        Text(v.label, color = c.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val aside = if (t.bar(d) != null) v.detail else ""
+        Row { Text(v.label, color = c.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)); if (aside.isNotEmpty()) Text(aside, color = tint, fontSize = 14.sp, maxLines = 1) }
         if (v.corners.isNotEmpty()) Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) { v.corners.chunked(2).forEachIndexed { row, r -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             r.forEach { (n, l) -> Box(Modifier.weight(1f).height(29.dp).background(if (v.stale) c.off else if (l == Level.ALERT) c.alert else if (l == Level.WATCH) c.draw else c.regen, BoxShape), contentAlignment = Alignment.Center) { Text(n, style = figure(16), color = if (v.stale) c.muted else c.on) } }
             Text(if (row == 0) v.unit else "", color = c.muted, fontSize = 12.sp, modifier = Modifier.width(24.dp)) } } }
         else {
-            Row { Text(v.value, style = figure(30), color = tint, maxLines = 1, modifier = Modifier.alignByBaseline()); Text(v.unit + if (t.bar(d) != null && v.detail.isNotEmpty()) (if (v.unit.isEmpty()) "" else ", ") + v.detail else "", color = c.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 5.dp).alignByBaseline()) }
+            Row { Text(v.value, style = figure(30), color = tint, maxLines = 1, modifier = Modifier.alignByBaseline()); Text(v.unit, color = c.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 5.dp).alignByBaseline()) }
             Spacer(Modifier.weight(1f)); val b = t.bar(d)
             if (b != null) BarView(b) else Text(if (t == Tile.PACK) "${d.s[Sig.PACK_A]?.roundToInt() ?: "–"} A" else v.detail, color = c.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

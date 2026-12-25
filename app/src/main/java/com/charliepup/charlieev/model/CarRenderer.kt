@@ -303,8 +303,8 @@ class CarRenderer(
 
         // Nothing moved for a while, or scrolled out of sight: leave the last picture up and spare the battery.
         val look = camera.azimuth * 7 + camera.elevation * 131 + camera.zoom * 1009 + cablePlugged * 77 + current.withIndex().sumOf { it.value * (it.index + 3.0) } + resourceLoader.asyncGetLoadProgress() * 5000 + view.viewport.width
-        if (look != lastLook) { lastLook = look; still = 0; onMoved?.invoke() } else still++
-        if (still > 45 || !textureView.getGlobalVisibleRect(onScreen)) return
+        if (look != lastLook) { lastLook = look; still = 0 }
+        if (still > 20 || !textureView.getGlobalVisibleRect(onScreen)) return
 
         val e = camera.eye
         filamentCamera.lookAt(
@@ -316,6 +316,8 @@ class CarRenderer(
         if (uiHelper.isReadyToRender && renderer.beginFrame(chain, frameTimeNanos)) {
             renderer.render(view)
             renderer.endFrame()
+            // Counted in pictures actually drawn, so a slow phone still finishes on the right one.
+            still++; onMoved?.invoke()
             if (resourceLoader.asyncGetLoadProgress() >= 1f && ++framesLoaded == 3) onReady?.invoke()
         }
     }

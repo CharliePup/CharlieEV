@@ -133,7 +133,7 @@ enum class Tile(val label: String) {
     }
 
     companion object {
-        val phoneDefault = listOf(POWER, SPEED, RANGE, TRIP, EFFICIENCY, PACK, AUX, TIRES, PACK_TEMP)
+        val phoneDefault = listOf(POWER, SPEED, RANGE, TRIP, EFFICIENCY, PACK, AUX, TIRES, PACK_TEMP, HEATER)
         val carDefault = listOf(SOC, POWER, RANGE, TRIP, TIRES, PACK_TEMP, CELLS, AUX, SPEED, PACK, EFFICIENCY, REAR, CLIMATE, HEATER, LIGHTS, FRONT)
         fun parse(s: String?, fallback: List<Tile>): List<Tile> =
             s?.split(',')?.mapNotNull { n -> entries.firstOrNull { it.name == n } }?.distinct()?.ifEmpty { null } ?: fallback

@@ -49,12 +49,15 @@ class CarPreviewActivity : Activity() {
 
     private class Dash(c: Context) : View(c) {
         private val painter = Painter(c)
-        private var page = if (Engine.state.value.session?.kind == com.charliepup.charlieev.core.Kind.CHARGE) CarPage.CHARGING else CarPage.DRIVING
+        private var page = CarPage.DRIVING
+        private var wasCharging = false
         private var tapX = 0f; private var tapY = 0f
         init { setOnClickListener { page = painter.pageAt(tapX, tapY) ?: page.next; Engine.watchCells(page == CarPage.BATTERY); invalidate() } }
         @android.annotation.SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: android.view.MotionEvent): Boolean { tapX = e.x; tapY = e.y; return super.onTouchEvent(e) }
         override fun onDraw(c: Canvas) {
+            val charging = Engine.state.value.session?.kind == com.charliepup.charlieev.core.Kind.CHARGE
+            if (charging != wasCharging) { wasCharging = charging; page = if (charging) CarPage.CHARGING else CarPage.DRIVING }
             val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
             painter.draw(c, Rect(0, 0, width, height), Engine.state.value, Engine.prefs.carTiles, Engine.prefs.units, Engine.history.usualKmPerKwh(), page, night, System.currentTimeMillis())
             postInvalidateDelayed(500)

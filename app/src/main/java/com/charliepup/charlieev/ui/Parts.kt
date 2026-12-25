@@ -145,6 +145,7 @@ private val dayName = java.text.SimpleDateFormat("MMM d", java.util.Locale.getDe
         if (zero) { lo = min(0.0, lo); hi = max(0.0, hi) }
         if (hi - lo < 0.02) { hi += 0.5; lo -= 0.5 }
         val step = nice((hi - lo) / 3); lo = Math.floor(lo / step + 1e-6) * step; hi = Math.ceil(hi / step - 1e-6) * step
+        if (unit == "%" && hi > 100) hi = 100.0
         val m = rememberTextMeasurer(); val small = TextStyle(fontFamily = Figtree, fontSize = 12.sp, color = c.muted)
         Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(height).semantics { contentDescription = "$title from ${figures(lo, hi - lo)} to ${figures(hi, hi - lo)} $unit" }
             .pointerInputDrag { at = it }) {

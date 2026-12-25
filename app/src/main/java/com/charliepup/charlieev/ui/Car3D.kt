@@ -46,7 +46,7 @@ private val lamps = listOf(doubleArrayOf(0.52, 0.70, 2.2), doubleArrayOf(0.74, 0
                 val r = runCatching { CarRenderer(ctx, tv) }.onFailure { android.util.Log.e("CharlieEV", "3D car unavailable", it) }.getOrNull()
                 if (r == null) failed = true else { r.pose = now; r.onReady = { ready = true }; r.onMoved = { moved++ }; car = r }
             }
-        }, Modifier.fillMaxSize(), update = { car?.pose = now })
+        }, Modifier.fillMaxSize(), update = { it.alpha = if (ready) 1f else 0f; car?.pose = pose })
         val r = car
         if (r != null && ready && pose.lights) Canvas(Modifier.fillMaxSize()) {
             moved // redraw with the car

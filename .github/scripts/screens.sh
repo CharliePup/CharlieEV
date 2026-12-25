@@ -14,7 +14,7 @@ for s in 34 67 100; do go $M --ez still true --ei scroll $s; sleep 16; shot dash
 go $M --ez still true --es tab INSPECT; sleep 9; a shell input tap 250 860; sleep 9; shot inspect
 go $M --ez still true --es tab SESSIONS; sleep 9; shot sessions
 a shell input tap 400 1500; sleep 4; shot session
-a shell input swipe 500 1800 500 300 300; sleep 2; shot session-2
+a shell input swipe 500 1800 500 300 300; sleep 2; a shell input swipe 500 1800 500 700 300; sleep 2; shot session-2
 go $M --ez still true --es tab SESSIONS; sleep 7; a shell input tap 985 260; sleep 2; a shell input tap 850 330; sleep 3; shot signals; a shell input tap 400 1000; sleep 4; shot signal
 go $M --ez still true --es tab SETTINGS; sleep 6; shot settings
 go $C; sleep 18; shot car-driving

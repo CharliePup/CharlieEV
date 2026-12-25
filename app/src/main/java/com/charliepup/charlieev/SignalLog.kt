@@ -46,10 +46,10 @@ class SignalLog(private val dir: File) {
         dir.listFiles()?.forEach { it.delete() }
         var t = now - 26 * 3_600_000L; var soc = 58.0
         while (t < now) {
-            val hour = ((now - t) / 3_600_000.0); val driving = hour in 24.0..25.0 || hour in 8.0..8.7 || hour < 0.6; val charging = hour in 20.0..20.5
+            val hour = ((now - t) / 3_600_000.0); val driving = hour in 24.0..25.0 || hour in 8.0..8.7 || hour < 0.6; val charging = hour in 20.0..20.3
             if (driving || charging) {
                 val k = t / 60_000.0; val kw = if (charging) -165 + 20 * Math.sin(k / 4) else 16 + 24 * Math.sin(k) + 9 * Math.sin(k * 3.1); val kmh = if (charging) 0.0 else 72 + 34 * Math.sin(k / 3)
-                soc -= kw / 84 * 100 / 60; val c = 17 + 9 * Math.sin(hour / 4) * Math.sin(hour / 4) + if (charging) 9 else 0; val v = 640 + soc * 1.2
+                soc = (soc - kw / 84 * 100 / 60).coerceIn(8.0, 82.0); val c = 17 + 9 * Math.sin(hour / 4) * Math.sin(hour / 4) + if (charging) 9 else 0; val v = 640 + soc * 1.2
                 write(t, Signal.entries.map { when (it) {
                     Signal.CHARGE -> soc; Signal.TRUE_CHARGE -> soc * .96; Signal.ENERGY -> soc * .84; Signal.POWER -> kw; Signal.VOLTAGE -> v; Signal.CURRENT -> kw * 1000 / v
                     Signal.CELL_HIGH -> v / 192 + .02; Signal.CELL_LOW -> v / 192 - .02; Signal.CELL_SPREAD -> 40.0; Signal.ISOLATION -> 1000.0
