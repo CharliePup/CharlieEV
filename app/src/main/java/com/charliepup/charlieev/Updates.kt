@@ -88,7 +88,7 @@ object Updates {
 
     fun setKey(k: String?) {
         val v = k?.trim()?.takeIf { it.isNotEmpty() }
-        if (v != null && !v.all { it.isLetterOrDigit() || it == '_' }) { state.update { it.copy(problem = "That doesn't look like a GitHub key. Copy the whole line that starts with github_pat_.") }; return }
+        if (v != null && (v.length < 20 || !v.all { it in '!'..'~' })) { state.update { it.copy(problem = "That doesn't look like a GitHub key. Copy the whole line that starts with github_pat_.") }; return }
         try { box.write(v) } catch (_: Exception) { state.update { it.copy(problem = "This phone couldn't store the key safely.") }; return }
         state.value = State(hasKey = v != null); schedule(); if (v != null) checkNow()
     }

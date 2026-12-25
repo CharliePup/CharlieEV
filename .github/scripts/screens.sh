@@ -4,6 +4,7 @@ PKG=com.charliepup.charlieev; fail=0
 a() { timeout 90 adb "$@"; }
 a install -r -g test.apk || exit 1
 a logcat -c
+a shell settings put global hide_error_dialogs 1
 shot() { a exec-out screencap -p > "out/$1.png"; a shell pidof $PKG >/dev/null || { echo "::error::Closed on $1"; fail=1; }; }
 a shell cmd uimode night yes
 M=$PKG/.MainActivity; C=$PKG/.CarPreviewActivity
