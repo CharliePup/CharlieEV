@@ -90,7 +90,9 @@ private fun tagIcon(t: String?) = when (t) { "home" -> R.drawable.ic_home; "work
     if (s.socStart != null && s.socEnd != null) Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) { Text("${s.socStart.roundToInt()}%", color = c.muted, fontSize = 14.sp, modifier = Modifier.width(40.dp)); ChangePixels(s.socStart, s.socEnd, s.kind, Modifier.weight(1f)); Text("${s.socEnd.roundToInt()}%", color = c.ink, fontSize = 14.sp, modifier = Modifier.padding(start = 10.dp)) }
 }
 
-@Composable private fun Back(text: String, close: () -> Unit) = Row(Modifier.padding(top = 10.dp).clip(BoxShape).clickable(onClick = close).padding(vertical = 10.dp).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) { Glyph(R.drawable.ic_arrow_back, colors.steel, 22.dp); Text(text, color = colors.steel, modifier = Modifier.padding(start = 6.dp)) }
+@Composable private fun Back(text: String, close: () -> Unit) = BackTo(text, close)
+
+@Composable fun BackTo(text: String, close: () -> Unit) = Row(Modifier.padding(top = 10.dp).clip(BoxShape).clickable(onClick = close).padding(vertical = 10.dp).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) { Glyph(R.drawable.ic_arrow_back, colors.steel, 22.dp); Text(text, color = colors.steel, modifier = Modifier.padding(start = 6.dp)) }
 
 @Composable private fun Detail(s: SessionStats, e: History.Extra?, close: () -> Unit) {
     val c = colors; val u = Engine.prefs.units; val ctx = LocalContext.current; val book = Engine.history; var ask by remember { mutableStateOf(false) }; val drive = s.kind == Kind.DRIVE

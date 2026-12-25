@@ -9,11 +9,17 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Updates: read this app's own releases on GitHub, and install them over itself. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Lets the app draw its own dashboard on the Android Auto screen. -->
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+
+    <queries><package android:name="moe.shizuku.privileged.api" /></queries>
 
     <application
         android:name=".App"
@@ -34,8 +40,10 @@
         <activity android:name=".CarPreviewActivity" android:exported="true" android:screenOrientation="landscape" android:theme="@style/Theme.CharlieEV" />
 
         <service android:name=".LinkService" android:exported="false" android:foregroundServiceType="connectedDevice|location" />
+        <service android:name=".UpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <receiver android:name=".BootReceiver" android:exported="false">
-            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
 
         <!-- Listed as a navigation app because that is the only kind Android Auto lets draw its own screen. -->

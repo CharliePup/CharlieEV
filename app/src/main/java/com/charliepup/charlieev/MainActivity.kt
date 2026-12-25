@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.ComponentActivity
@@ -26,8 +27,14 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEBUG && intent.hasExtra("still")) com.charliepup.charlieev.ui.only2D = intent.getBooleanExtra("still", false)
         if (b == null && intent.getBooleanExtra("demo", false) && BuildConfig.DEBUG) { Engine.prefs.demoCharging = intent.getBooleanExtra("charge", false); Engine.prefs.demo = true; Engine.restart() }
         val first = Tab.entries.firstOrNull { it.name == intent.getStringExtra("tab") } ?: Tab.DASHBOARD
+        // GitHub's own test of the updater, on its emulator only.
+        if (Build.HARDWARE == "ranchu" && !Updates.state.value.hasKey) intent.getStringExtra("key")?.let(Updates::setKey)
+        if (b == null) handle(intent)
         setContent { Root(first, intent.getIntExtra("scroll", 0)) }
     }
+
+    private fun handle(i: Intent) { if (i.getBooleanExtra(Updates.OPEN, false)) com.charliepup.charlieev.ui.openUpdates.intValue++ }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); handle(i) }
 
     override fun onStart() { super.onStart(); LinkService.foreground = true; LinkService.start(this) }
     override fun onStop() { LinkService.foreground = false; super.onStop() }

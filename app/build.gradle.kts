@@ -11,8 +11,10 @@ android {
         applicationId = "com.charliepup.charlieev"
         minSdk = 31
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        // Every build on GitHub gets the next number by itself, so the app can tell which is newer.
+        val build = (findProperty("build") as String?)?.toInt() ?: 3
+        versionCode = build
+        versionName = "0.3.$build"
         // The 3D car needs native code: real phones, and the emulator GitHub tests on.
         ndk { abiFilters += (findProperty("abi") as String?)?.let { listOf(it) } ?: listOf("arm64-v8a", "x86_64") }
     }
@@ -41,6 +43,9 @@ dependencies {
     implementation("com.google.android.filament:filament-android:1.54.5")
     implementation("com.google.android.filament:gltfio-android:1.54.5")
     implementation("com.google.android.filament:filament-utils-android:1.54.5")
+    // Optional way to install updates, as in CharlieAuto
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.car.app:app-testing:1.4.0")

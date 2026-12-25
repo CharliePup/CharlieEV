@@ -30,15 +30,16 @@ import com.charliepup.charlieev.*
 import com.charliepup.charlieev.R
 import com.charliepup.charlieev.core.Tile
 
-private enum class Page { MAIN, ADAPTER, PHONE, CAR }
+private enum class Page { MAIN, ADAPTER, PHONE, CAR, UPDATES }
 
-@Composable fun SettingsScreen(st: EngineState) {
-    var page by remember { mutableStateOf(Page.MAIN) }
+@Composable fun SettingsScreen(st: EngineState, updates: Boolean = false) {
+    var page by remember { mutableStateOf(if (updates) Page.UPDATES else Page.MAIN) }
     BackHandler(page != Page.MAIN) { page = Page.MAIN }
     val back = { page = Page.MAIN }
     when (page) {
         Page.MAIN -> Main(st) { page = it }
         Page.ADAPTER -> Adapter(back)
+        Page.UPDATES -> UpdateScreen(back)
         Page.PHONE -> TileList("Dashboard cards", "", Engine.prefs.phoneTiles, { Engine.prefs.phoneTiles = it }, back)
         Page.CAR -> TileList("Car display tiles", "A wide screen shows the first 16. A narrow or split one shows fewer, from the top.", Engine.prefs.carTiles, { Engine.prefs.carTiles = it }, back)
     }
@@ -62,6 +63,10 @@ private enum class Page { MAIN, ADAPTER, PHONE, CAR }
             Line("Car display tiles", "Choose and reorder", R.drawable.ic_grid_view) { go(Page.CAR) }
             Line("Preview the car display", "What Android Auto will show", R.drawable.ic_speed) { ctx.startActivity(Intent(ctx, CarPreviewActivity::class.java)) }
             Flip("Metric units", "°C, km and bar", metric) { metric = it; p.metric = it }
+        }
+        Group("App") {
+            val up by Updates.state.collectAsState()
+            Line("Updates", up.ready?.let { "Version ${it.version} is ready" } ?: if (up.hasKey) "Version ${BuildConfig.VERSION_NAME}" else "Set up updates from GitHub", R.drawable.ic_download) { go(Page.UPDATES) }
         }
         Group("Try it without a car") {
             Flip("Demo car", "Made-up readings, kept apart from yours", demo) { demo = it; p.demo = it; if (it) LinkService.stop(ctx); Engine.restart(); if (!it) LinkService.start(ctx) }

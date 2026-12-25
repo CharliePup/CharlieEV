@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 class App : Application() {
-    override fun onCreate() { super.onCreate(); Engine.init(this) }
+    override fun onCreate() { super.onCreate(); Engine.init(this); Updates.init(this) }
 }
 
 /** Keeps the connection alive while the app isn't on screen. All the work happens in [Engine]. */
@@ -69,6 +69,7 @@ class LinkService : Service() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == Intent.ACTION_BOOT_COMPLETED && Engine.prefs.background && !Engine.prefs.demo && Engine.prefs.address != null) LinkService.start(c)
+        // After a restart of the phone, and after an update of the app, which stops the connection.
+        if ((i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) && Engine.prefs.background && !Engine.prefs.demo && Engine.prefs.address != null) LinkService.start(c)
     }
 }

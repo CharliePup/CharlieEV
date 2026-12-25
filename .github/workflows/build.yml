@@ -16,10 +16,10 @@ jobs:
       - name: Test and build
         run: |
           set -o pipefail; mkdir -p out
-          chmod +x gradlew; ./gradlew --console=plain testDebugUnitTest assembleDebug 2>&1 | tee out/build.log || { cat app/build/test-results/testDebugUnitTest/*.xml > out/tests.txt; exit 1; }
+          chmod +x gradlew; ./gradlew --console=plain testDebugUnitTest assembleDebug -Pbuild=1 2>&1 | tee out/build.log || { cat app/build/test-results/testDebugUnitTest/*.xml > out/tests.txt; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk test.apk
           # The same app for real phones, without the emulator's half.
-          ./gradlew -q assembleDebug -Pabi=arm64-v8a && cp app/build/outputs/apk/debug/app-debug.apk out/CharlieEV.apk
+          ./gradlew -q assembleDebug -Pabi=arm64-v8a -Pbuild=$GITHUB_RUN_NUMBER && cp app/build/outputs/apk/debug/app-debug.apk out/CharlieEV.apk
       - uses: actions/upload-artifact@v4
         with: { name: test-apk, path: test.apk }
       - uses: actions/upload-artifact@v4
@@ -39,6 +39,14 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash .github/scripts/screens.sh
+        env: { UPDATE_KEY: "${{ github.token }}" }
+      # The app finds this release by itself. Only for main, and only after everything above passed.
+      - name: Publish the update
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git log -1 --format=%B | grep -v '^Co-Authored-By' > notes.md
+          gh release create "v0.3.$GITHUB_RUN_NUMBER" out/CharlieEV.apk --target "$GITHUB_SHA" --title "CharlieEV 0.3.$GITHUB_RUN_NUMBER" --notes-file notes.md --latest
       # The newest app, pictures and logs, kept as a single commit on the "latest-build" branch.
       - name: Save the result
         if: always()

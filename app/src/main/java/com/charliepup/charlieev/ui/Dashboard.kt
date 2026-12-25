@@ -40,7 +40,7 @@ import kotlin.math.roundToInt
 @Composable fun rememberNow(): Long { val n by produceState(System.currentTimeMillis()) { while (true) { delay(1000); value = System.currentTimeMillis() } }; return n }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun Dashboard(st: EngineState, scrollTo: Int, settings: () -> Unit) {
+@Composable fun Dashboard(st: EngineState, scrollTo: Int, updates: () -> Unit, settings: () -> Unit) {
     val now = rememberNow(); val c = colors; val u = Engine.prefs.units
     val d = TileData(st.snapshot, st.session, u, now, Engine.history.usualKmPerKwh()); val s = st.snapshot
     var info by remember { mutableStateOf(false) }
@@ -53,6 +53,8 @@ import kotlin.math.roundToInt
                 if (st.link != Link.LIVE && Engine.prefs.lastConnected > 0) Text("Last connected " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(Engine.prefs.lastConnected)), color = c.muted, fontSize = 13.sp) }
             Box(Modifier.widthIn(max = 220.dp)) { Status(st.headline, if (st.link == Link.LIVE) c.regen else if (st.link == Link.ASLEEP) c.muted else c.draw) }
         }
+        val up by Updates.state.collectAsState()
+        up.ready?.let { r -> Spacer(Modifier.height(12.dp)); Panel(onClick = updates) { Row(verticalAlignment = Alignment.CenterVertically) { Glyph(R.drawable.ic_download, c.regen, 22.dp); Text("Version ${r.version} is ready", color = c.ink, modifier = Modifier.padding(start = 10.dp).weight(1f)); Glyph(R.drawable.ic_chevron_right, c.muted, 22.dp) } } }
         when (st.link) {
             Link.NO_ADAPTER, Link.NO_PERMISSION -> TextButton(settings, contentPadding = PaddingValues(0.dp)) { Text("Open settings") }
             Link.ASLEEP -> TextButton({ Engine.start() }, contentPadding = PaddingValues(0.dp)) { Text("Read it now") }

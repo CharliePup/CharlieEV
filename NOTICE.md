@@ -13,6 +13,8 @@ Copyright (C) 2022-2026 Michael Geddes; (C) 2019 Geir Øyvind Vælidalo; (C) 201
 
 **3D car**: `assets/models/car.glb`, its studio lighting, still picture and viewer code come from [My IONIQ 5](https://github.com/CharliePup/open-blue-android-us). The model is based on ["2024 Hyundai Ioniq 5 N"](https://skfb.ly/ptJQN) by [Ddiaz Design](https://sketchfab.com/ddiaz-design), [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/), modified. **Non-commercial use only.**
 
+**Updater**: the install request and the Shizuku method come from [CharlieAuto](https://github.com/CharliePup/CharlieAuto), based on Layby, MIT License, Copyright (c) 2026 The Layby authors. [Shizuku API](https://github.com/RikkaApps/Shizuku-API), MIT License.
+
 **Icons**: [Material Symbols](https://github.com/google/material-design-icons), Apache License 2.0. **Typeface**: [Figtree](https://github.com/erikdkennedy/figtree), SIL Open Font License 1.1.
 
 Not affiliated with Hyundai. "IONIQ" is Hyundai's trademark.

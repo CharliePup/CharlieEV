@@ -141,6 +141,11 @@ class CoreTest {
         assertEquals(listOf(Level.NORMAL, Level.NORMAL, Level.NORMAL, Level.ALERT), Tile.TIRES.view(TileData(s, null, Units(), now)).corners.map { it.second })
     }
 
+    @Test fun versions() {
+        assertTrue(Version.newer("v0.3.14", "0.3.9")); assertTrue(Version.newer("0.4", "0.3.99")); assertTrue(Version.newer("1.0.1", "1.0"))
+        assertFalse(Version.newer("0.3.9", "0.3.9")); assertFalse(Version.newer("0.3.9", "0.3.10")); assertFalse(Version.newer("1.0", "1.0.0")); assertFalse(Version.newer("nightly", "0.3.9")); assertFalse(Version.newer("", "0.3.9"))
+    }
+
     @Test fun basicCodes() {
         assertEquals(listOf("P0A80", "U0100"), Inspect.codes(hex("43 02 0A80 C100"), 0x43)); assertEquals(emptyList<String>(), Inspect.codes(hex("4300"), 0x43)); assertNull(Inspect.codes(hex("7F0311"), 0x43))
     }

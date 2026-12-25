@@ -11,9 +11,11 @@ The app only ever reads (diagnostic services 22 and 19, and 03, 07 and 09 for th
 
 ## Install
 
-The newest app is `CharlieEV.apk` on the [latest-build](../../tree/latest-build) branch.
+The first time, install `CharlieEV.apk` from the [latest release](../../releases/latest) with the installer app you use for CharlieAuto (AA Enabler, UnknownAuto or KingInstaller). Then in Android Auto: Customize launcher, and turn on CharlieEV.
 
-For Android Auto, install it with the installer app you use for CharlieAuto (AA Enabler, UnknownAuto or KingInstaller). Then in Android Auto: Customize launcher, and turn on CharlieEV. Installed by just tapping the file, it works on the phone but won't show in the car.
+After that the app updates itself: **Settings, Updates**. The repo is private, so it needs a fine-grained GitHub key once: only this repository, Contents read-only. It checks every six hours, notifies you, and installs when you tap. Android is asked to note Google Play as the source, which Android Auto needs; if a phone ignores that, turn on **Install with Shizuku**.
+
+Every push to `main` that passes the tests becomes a release. The commit message is what the app shows as the notes.
 
 Android Auto only lets navigation apps draw their own screen, so the dashboard takes the place of the map while it is open.
 
