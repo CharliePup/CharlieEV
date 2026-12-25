@@ -16,7 +16,7 @@ jobs:
       - name: Test and build
         run: |
           set -o pipefail; mkdir -p out
-          chmod +x gradlew; ./gradlew --console=plain testDebugUnitTest assembleDebug 2>&1 | tee out/build.log
+          chmod +x gradlew; ./gradlew --console=plain testDebugUnitTest assembleDebug 2>&1 | tee out/build.log || { cat app/build/test-results/testDebugUnitTest/*.xml > out/tests.txt; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk out/CharlieEV.apk
       - uses: actions/upload-artifact@v4
         with: { name: CharlieEV-apk, path: out/CharlieEV.apk }
