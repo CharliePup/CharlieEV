@@ -1,0 +1,6 @@
+before:     versionName=0.3.1
+tapped at  147 954  380 1007  
+installer open
+tapped at  798 1297  978 1439  
+after:     versionName=0.3.12
+    installerPackageName=com.google.android.packageinstaller
