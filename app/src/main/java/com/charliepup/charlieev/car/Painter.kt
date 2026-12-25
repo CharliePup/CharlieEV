@@ -165,7 +165,7 @@ class Painter(context: Context) {
                 s[Sig.CABIN_C]?.let { block(c, x[0], "In ${u.temp(it).roundToInt()}°", warm(k, it)) } ?: dash(c, x[0]); s[Sig.OUTSIDE_C]?.let { block(c, x[1], "Out ${u.temp(it).roundToInt()}°", warm(k, it)) } }
             Tile.CELLS, Tile.CELL_DELTA -> { label(); if (s.cells.isEmpty()) dash(c, under) else {
                 val num = under.height() * 0.24f; heat(c, RectF(under.left, under.top, under.right, under.bottom - num * 1.35f), s.cells.values, 16)
-                val e = text(c, v.value, b.left, b.bottom, num, color(v), bold); fit(c, "mV spread", e + num * 0.25f, b.bottom, num * 0.62f, b.right - e - num * 0.25f, k.muted, medium) } }
+                val e = text(c, v.value, b.left, b.bottom, num, color(v), bold); fit(c, if (b.width() < num * 4.6f) "mV" else "mV spread", e + num * 0.25f, b.bottom, num * 0.62f, b.right - e - num * 0.25f, k.muted, medium) } }
             Tile.PACK -> { label(); listOf(v.value to "V", (s[Sig.PACK_A]?.roundToInt()?.toString() ?: "–") to "A", (s.powerKw?.let { "%.1f".format(it) } ?: "–") to "kW").forEachIndexed { i, (n, un) ->
                 val y = under.top + under.height() * (0.28f + i * 0.345f); val z = under.height() * 0.27f; val e = fit(c, n, b.left, y, z, b.width() - z * 1.15f, if (v.stale) k.muted else k.ink, bold); text(c, un, e + z * 0.2f, y, z * 0.6f, k.muted, medium) } }
             Tile.PACK_TEMP, Tile.HEATER -> {

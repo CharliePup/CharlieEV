@@ -79,7 +79,7 @@ private fun tagIcon(t: String?) = when (t) { "home" -> R.drawable.ic_home; "work
     Row(verticalAlignment = Alignment.CenterVertically) {
         Badge(if (drive) R.drawable.ic_route else R.drawable.ic_bolt, if (drive) c.steel else c.draw)
         Column(Modifier.padding(horizontal = 12.dp).weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { Text(name(s, e), color = c.ink, style = figure(17), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)); tagIcon(e?.tag)?.let { Box(Modifier.padding(start = 6.dp)) { Glyph(it, c.cool, 17.dp, e?.tag) } } }
+            Row(verticalAlignment = Alignment.CenterVertically) { Text(name(s, e), color = c.ink, style = figure(17), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)); tagIcon(e?.tag)?.let { Box(Modifier.padding(start = 6.dp)) { Glyph(it, c.cool, 17.dp, e?.tag) } } }
             Text("${clock.format(Date(s.start))}, ${Tile.duration(s.seconds)}", color = c.muted, fontSize = 14.sp)
         }
         Column(horizontalAlignment = Alignment.End) {

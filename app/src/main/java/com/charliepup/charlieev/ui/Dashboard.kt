@@ -40,7 +40,7 @@ import kotlin.math.roundToInt
 @Composable fun rememberNow(): Long { val n by produceState(System.currentTimeMillis()) { while (true) { delay(1000); value = System.currentTimeMillis() } }; return n }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun Dashboard(st: EngineState, dark: Boolean, scrollTo: Int, settings: () -> Unit) {
+@Composable fun Dashboard(st: EngineState, scrollTo: Int, settings: () -> Unit) {
     val now = rememberNow(); val c = colors; val u = Engine.prefs.units
     val d = TileData(st.snapshot, st.session, u, now, Engine.history.usualKmPerKwh()); val s = st.snapshot
     var info by remember { mutableStateOf(false) }
@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
             else -> {}
         }
         Box {
-            Car3D(s.pose(now), dark, Modifier.fillMaxWidth().aspectRatio(1.47f))
+            Car3D(s.pose(now), Modifier.fillMaxWidth().aspectRatio(1.47f))
             Row(Modifier.align(Alignment.TopEnd).clip(BoxShape).clickable { info = true }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) { Glyph(R.drawable.ic_info, c.muted, 18.dp); Text("Car info", color = c.muted, fontSize = 14.sp, modifier = Modifier.padding(start = 5.dp)) }
         }
         Hero(d)

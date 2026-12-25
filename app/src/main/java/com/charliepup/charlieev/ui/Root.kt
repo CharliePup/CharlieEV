@@ -33,7 +33,7 @@ enum class Tab(val label: String, val icon: Int) {
     ) { pad ->
         Box(Modifier.background(Brush.verticalGradient(0f to colors.glow, 0.45f to colors.ground)).padding(pad).fillMaxSize()) {
             when (tab) {
-                Tab.DASHBOARD -> Dashboard(state, isSystemInDarkTheme(), scrollTo) { tab = Tab.SETTINGS }
+                Tab.DASHBOARD -> Dashboard(state, scrollTo) { tab = Tab.SETTINGS }
                 Tab.INSPECT -> InspectScreen(state)
                 Tab.SESSIONS -> SessionsScreen()
                 Tab.SETTINGS -> SettingsScreen(state)
