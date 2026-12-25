@@ -14,6 +14,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.charliepup.charlieev.Engine
 import com.charliepup.charlieev.LinkService
+import com.charliepup.charlieev.core.Kind
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -31,26 +32,36 @@ class DashSession : Session() {
 }
 
 class DashScreen(c: CarContext) : Screen(c), SurfaceCallback {
-    private val painter = Painter()
+    private val painter = Painter(c)
     private var surface: SurfaceContainer? = null
     private var visible: Rect? = null
-    private var page = CarPage.TILES
+    private var page = CarPage.DRIVING
+    private var wasCharging = false
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onCreate(owner: LifecycleOwner) {
                 try { carContext.getCarService(AppManager::class.java).setSurfaceCallback(this@DashScreen) } catch (_: Exception) { /* the car already left */ }
                 // Twice a second is as fast as the readings change, and leaves the phone cool.
-                lifecycleScope.launch { while (isActive) { redraw(); delay(500) } }
+                lifecycleScope.launch { while (isActive) { follow(); redraw(); delay(500) } }
             }
         })
     }
 
     override fun onGetTemplate(): Template = NavigationTemplate.Builder()
-        .setActionStrip(ActionStrip.Builder().addAction(Action.Builder().setTitle(page.next).setOnClickListener { flip() }.build()).build())
+        .setActionStrip(ActionStrip.Builder().addAction(Action.Builder().setTitle(page.next.label).setOnClickListener { show(page.next) }.build()).build())
         .build()
 
-    private fun flip() { page = CarPage.entries[(page.ordinal + 1) % CarPage.entries.size]; Engine.watchCells(page == CarPage.BATTERY); invalidate(); redraw() }
+    private fun show(p: CarPage) { if (p == page) return; page = p; Engine.watchCells(p == CarPage.BATTERY); invalidate(); redraw() }
+
+    /** The page names can be tapped too. */
+    override fun onClick(x: Float, y: Float) { painter.pageAt(x, y)?.let(::show) }
+
+    /** Opens the charging page when a charge begins, and leaves it when the charge is over. */
+    private fun follow() {
+        val c = Engine.state.value.session?.kind == Kind.CHARGE
+        if (c != wasCharging) { wasCharging = c; if (c) show(CarPage.CHARGING) else if (page == CarPage.CHARGING) show(CarPage.DRIVING) }
+    }
 
     override fun onSurfaceAvailable(s: SurfaceContainer) { surface = s; redraw() }
     override fun onSurfaceDestroyed(s: SurfaceContainer) { surface = null }

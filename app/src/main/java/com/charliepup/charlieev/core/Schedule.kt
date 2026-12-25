@@ -12,7 +12,7 @@ class Schedule {
 
     private fun period(a: Ask, cells: Boolean): Long = when (a) {
         Ioniq5.MAIN -> 700; Ioniq5.CLIMATE -> 1000; Ioniq5.DRIVE -> 2000
-        Ioniq5.PACK2 -> 6000; Ioniq5.BODY -> 8000; Ioniq5.TIRES, Ioniq5.ODO -> 30000
+        Ioniq5.PACK2 -> 6000; Ioniq5.BODY -> 8000; Ioniq5.LAMPS, Ioniq5.LAMP_SWITCH -> 7000; Ioniq5.TIRES, Ioniq5.ODO, Ioniq5.AUX -> 30000
         else -> if (cells) 8000 else 45000
     }
 

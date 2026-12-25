@@ -129,6 +129,12 @@ class ElmClient(private val link: ElmLink, private val log: (String) -> Unit = {
         return Reply.Data(b.copyOfRange(3, b.size))
     }
 
+    /** One of the few read-only requests of the basic OBD2 standard. Anything else is turned away here. */
+    suspend fun basic(tx: Int, request: String): Reply {
+        require(request in setOf("03", "07", "0904")) { "Not a read" }
+        select(tx); return Frames.parse(raw(request, 5000), tx + 8)
+    }
+
     /** Asks a module for its stored fault codes. Never clears anything. */
     suspend fun readFaults(tx: Int): Reply { select(tx); return Frames.parse(raw("1902FF", 6000), tx + 8) }
 }

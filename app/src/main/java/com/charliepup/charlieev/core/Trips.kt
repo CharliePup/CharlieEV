@@ -10,6 +10,7 @@ data class SessionStats(
     val kwhOut: Double = 0.0, val kwhIn: Double = 0.0, val km: Double = 0.0,
     val peakOutKw: Double = 0.0, val peakInKw: Double = 0.0,
     val dc: Boolean = false, val tempStart: Double? = null, val tempEnd: Double? = null,
+    val maxVolts: Double = 0.0, val maxAmps: Double = 0.0,
 ) {
     val netKwh get() = kwhOut - kwhIn
     /** Only after a real distance: the first few hundred metres give silly numbers. */
@@ -53,6 +54,9 @@ class Recorder(private val onSample: (SessionStats, Sample) -> Unit = { _, _ -> 
         lastAt = now; lastKw = kw; lastKmh = kmh
     }
 
+    /** Carries on with a session that is already under way (the demo starts in the middle of one). */
+    fun resume(s: SessionStats, now: Long) { current = s; lastAt = now; lastSample = 0; quietSince = -1 }
+
     private fun begin(k: Kind, s: Snapshot, now: Long) {
         current = SessionStats(k, now, now, s[Sig.SOC] ?: s[Sig.SOC_BMS], s[Sig.SOC] ?: s[Sig.SOC_BMS], dc = s.flag(Sig.PLUG_DC), tempStart = s[Sig.TEMP_MIN], tempEnd = s[Sig.TEMP_MIN])
         lastSample = 0; quietSince = -1
@@ -66,6 +70,7 @@ class Recorder(private val onSample: (SessionStats, Sample) -> Unit = { _, _ -> 
             kwhOut = c.kwhOut + maxOf(avg, 0.0) * h, kwhIn = c.kwhIn + maxOf(-avg, 0.0) * h,
             km = c.km + (kmh + lastKmh) / 2 * h,
             peakOutKw = maxOf(c.peakOutKw, kw), peakInKw = maxOf(c.peakInKw, -kw), dc = c.dc || s.flag(Sig.PLUG_DC),
+            maxVolts = maxOf(c.maxVolts, s[Sig.PACK_V] ?: 0.0), maxAmps = maxOf(c.maxAmps, Math.abs(s[Sig.PACK_A] ?: 0.0)),
         )
         current = n
         if (now - lastSample >= if (c.kind == Kind.DRIVE) 5_000 else 15_000) {

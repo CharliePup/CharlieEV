@@ -6,18 +6,26 @@ a install -r -g out/CharlieEV.apk || exit 1
 a logcat -c
 shot() { a exec-out screencap -p > "out/$1.png"; a shell pidof $PKG >/dev/null || { echo "::error::Closed on $1"; fail=1; }; }
 a shell cmd uimode night yes
-a shell am start -W -n $PKG/.MainActivity --ez demo true --es tab LIVE; sleep 25; shot live
-for t in BATTERY HISTORY FAULTS SETTINGS; do a shell am start -W -S -n $PKG/.MainActivity --es tab $t; sleep 14
-  if [ $t = FAULTS ]; then a shell input tap 300 620; sleep 8; fi
-  shot "$(echo $t | tr A-Z a-z)"; done
-a shell am start -W -S -n $PKG/.MainActivity --es tab HISTORY; sleep 5; a shell input tap 400 900; sleep 3; shot history-detail
-a shell am start -W -S -n $PKG/.CarPreviewActivity; sleep 16; shot car-tiles
-a shell input tap 900 500; sleep 14; shot car-battery
+M=$PKG/.MainActivity; C=$PKG/.CarPreviewActivity
+go() { a shell am start -W -S -n "$@" >/dev/null; }
+go $M --ez demo true; sleep 45; shot dash
+a shell settings put secure immersive_mode_confirmations confirmed
+for s in 34 67 100; do go $M --ei scroll $s; sleep 28; shot dash-$s; done
+go $M --es tab INSPECT; sleep 9; a shell input tap 250 860; sleep 9; shot inspect
+go $M --es tab SESSIONS; sleep 9; shot sessions
+a shell input tap 400 1500; sleep 4; shot session
+a shell input swipe 500 1800 500 300 300; sleep 2; shot session-2
+go $M --es tab SESSIONS; sleep 7; a shell input tap 985 260; sleep 2; a shell input tap 850 330; sleep 3; shot signals; a shell input tap 400 1000; sleep 4; shot signal
+go $M --es tab SETTINGS; sleep 6; shot settings
+go $C; sleep 18; shot car-driving
+a shell input tap 1200 60; sleep 12; shot car-battery
+go $C --ez demo true --ez charge true; sleep 5; go $C; sleep 14; shot car-charging
+go $M; sleep 30; shot dash-charging
 a shell cmd uimode night no; sleep 2
-a shell am start -W -S -n $PKG/.CarPreviewActivity; sleep 14; shot car-day
-a shell am start -W -S -n $PKG/.MainActivity --es tab LIVE; sleep 14; shot live-day
+go $M --ez demo true; sleep 30; shot dash-day
+go $C; sleep 14; shot car-day
 # Without the demo and without an adapter, as on a first start.
-a shell pm clear $PKG; a shell am start -W -n $PKG/.MainActivity; sleep 5; shot first-start
+a shell pm clear $PKG; a shell am start -W -n $PKG/.MainActivity; sleep 12; shot first-start
 a logcat -d -b crash > out/crash.log; a logcat -d | grep -iE "charlieev|AndroidRuntime" | tail -150 > out/app.log
 grep -q "$PKG" out/crash.log && { echo "::error::Crash"; cat out/crash.log; fail=1; }
 exit $fail

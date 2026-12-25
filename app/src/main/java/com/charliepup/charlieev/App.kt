@@ -25,7 +25,7 @@ class LinkService : Service() {
         if (intent?.action == STOP) { Engine.stop(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Car connection", NotificationManager.IMPORTANCE_LOW))
-        try { startForeground(1, note(Engine.state.value.headline), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) }
+        try { startForeground(1, note(Engine.state.value.headline), types()) }
         catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
         Engine.start()
         scope.coroutineContext.cancelChildren()
@@ -34,6 +34,10 @@ class LinkService : Service() {
         }
         return START_STICKY
     }
+
+    /** Location only when drive titles are on and allowed: Android refuses the service otherwise. */
+    private fun types() = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
+        if (Engine.prefs.places && Places.allowed(this) && foreground) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
 
     private fun text(s: EngineState): String {
         val x = s.session ?: return s.headline
@@ -51,6 +55,8 @@ class LinkService : Service() {
     override fun onDestroy() { scope.cancel(); super.onDestroy() }
 
     companion object {
+        /** Set while one of the app's own screens is open: only then may location be used by the service. */
+        @Volatile var foreground = false
         private const val CHANNEL = "link"; const val STOP = "stop"
         fun start(c: Context) {
             if (!Engine.prefs.demo && Engine.prefs.address != null && Engine.mayUseBluetooth(c))

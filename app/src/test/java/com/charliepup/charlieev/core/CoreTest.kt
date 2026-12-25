@@ -100,8 +100,11 @@ class CoreTest {
         val sim = SimCar({ now }); val elm = ElmClient(sim); elm.init(); elm.volts()
         for (a in Ioniq5.all + Ioniq5.extraForLog) elm.read(a.tx, a.did)
         val got = ArrayList<ModuleResult>(); Faults.scan(elm) { _, r -> got += r }
+        val unit = Inspect.chargingUnit(elm)!!; assertEquals(listOf("DEMO-PART-01", "DEMO 1.0", "2026-03-14"), unit.map { it.value })
+        val q = Inspect.quick(elm); assertTrue(q.answered); assertEquals(listOf("DEMO-CAL"), q.calibration); assertEquals(0, q.stored.size + q.pending.size)
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { elm.basic(0x7E2, "04") } } // 04 would clear codes
         assertEquals(1, got.sumOf { it.faults.size }) // the never-run test isn't shown as a fault
-        assertTrue(sim.asked.all { it.startsWith("AT") || it.startsWith("22") || it == "1902FF" })
+        assertTrue(sim.asked.all { it.startsWith("AT") || it.startsWith("22") || it in setOf("1902FF", "03", "07", "0904") })
     }
 
     private fun charging(kw: Double) = Snapshot(mapOf(Sig.PACK_V to 700.0, Sig.PACK_A to kw * 1000 / 700, Sig.CHARGING to if (kw < 0) 1.0 else 0.0, Sig.PLUG_DC to 1.0, Sig.SOC to 40.0, Sig.GEAR to 0.0, Sig.IGNITION to 0.0, Sig.SPEED_KMH to 0.0).mapValues { Reading(it.value, now) })
@@ -136,6 +139,24 @@ class CoreTest {
     @Test fun onlyTheLowTireIsFlagged() {
         val s = Snapshot(mapOf(Sig.PSI_FL to 36.0, Sig.PSI_FR to 36.0, Sig.PSI_RL to 35.0, Sig.PSI_RR to 27.0).mapValues { Reading(it.value, now) })
         assertEquals(listOf(Level.NORMAL, Level.NORMAL, Level.NORMAL, Level.ALERT), Tile.TIRES.view(TileData(s, null, Units(), now)).corners.map { it.second })
+    }
+
+    @Test fun basicCodes() {
+        assertEquals(listOf("P0A80", "U0100"), Inspect.codes(hex("43 02 0A80 C100"), 0x43)); assertEquals(emptyList<String>(), Inspect.codes(hex("4300"), 0x43)); assertNull(Inspect.codes(hex("7F0311"), 0x43))
+    }
+
+    @Test fun timeToWarm() {
+        fun p(min: Double, c: Double) = Point((min * 60_000).toLong(), 1.0, null, null, null, null, c, c, null, null)
+        assertEquals(12, Trends.minutesToWarm((0..20).map { p(it * 0.5, 9.2 + it * 0.5 * 0.5454 ) })) // 14.65 at 10 min, 0.545 a minute
+        assertNull(Trends.minutesToWarm((0..20).map { p(it * 0.5, 10.0) })); assertNull(Trends.minutesToWarm((0..20).map { p(it * 0.5, 22.0) })); assertNull(Trends.minutesToWarm(emptyList()))
+        var l = emptyList<Point>(); repeat(2000) { now += 5000; l = Trends.add(l, charging(-7.0), now) }; assertEquals(Trends.KEEP, l.size); assertEquals(now, l.last().t)
+    }
+
+    @Test fun everySignalReadsFromTheSimulator() = runBlocking {
+        val sim = SimCar({ now }, delay = { now += it }); val elm = ElmClient(sim); elm.init(); var s = Snapshot()
+        for (a in Ioniq5.all) s = s.plus(Ioniq5.decode(a, (elm.read(a.tx, a.did) as Reply.Data).bytes), now)
+        for (x in Signal.entries) assertNotNull(x.name, x.read(s, now))
+        assertNull(Signal.POWER.read(s, now + 60_000)); assertEquals("On", Tile.LIGHTS.view(TileData(s, null, Units(), now)).value)
     }
 
     @Test fun staleReadingsAreMarked() {

@@ -11,8 +11,10 @@ android {
         applicationId = "com.charliepup.charlieev"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+        // The 3D car needs native code: real phones, and the emulator GitHub tests on.
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     // One fixed test key for every build, so a new version installs over the old one and keeps the recordings.
     // It is not a secret and must not be used for a Play Store release.
@@ -21,6 +23,7 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isIncludeAndroidResources = true }
+    androidResources { noCompress += listOf("glb", "hdr") }
     lint { abortOnError = false }
 }
 
@@ -34,6 +37,10 @@ dependencies {
     implementation("androidx.car.app:app:1.4.0")
     implementation("androidx.car.app:app-projected:1.4.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // The 3D car, same versions as My IONIQ 5
+    implementation("com.google.android.filament:filament-android:1.54.5")
+    implementation("com.google.android.filament:gltfio-android:1.54.5")
+    implementation("com.google.android.filament:filament-utils-android:1.54.5")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.car.app:app-testing:1.4.0")

@@ -23,12 +23,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         enableEdgeToEdge()
-        if (b == null && intent.getBooleanExtra("demo", false) && BuildConfig.DEBUG) { Engine.prefs.demo = true; Engine.restart() }
-        val first = Tab.entries.firstOrNull { it.name == intent.getStringExtra("tab") } ?: Tab.LIVE
-        setContent { Root(first) }
+        if (b == null && intent.getBooleanExtra("demo", false) && BuildConfig.DEBUG) { Engine.prefs.demoCharging = intent.getBooleanExtra("charge", false); Engine.prefs.demo = true; Engine.restart() }
+        val first = Tab.entries.firstOrNull { it.name == intent.getStringExtra("tab") } ?: Tab.DASHBOARD
+        setContent { Root(first, intent.getIntExtra("scroll", 0)) }
     }
 
-    override fun onStart() { super.onStart(); LinkService.start(this) }
+    override fun onStart() { super.onStart(); LinkService.foreground = true; LinkService.start(this) }
+    override fun onStop() { LinkService.foreground = false; super.onStop() }
 
     override fun onDestroy() {
         if (isFinishing && !Engine.prefs.background) { LinkService.stop(this); Engine.stop() }
@@ -40,15 +41,18 @@ class MainActivity : ComponentActivity() {
 class CarPreviewActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        if (intent.getBooleanExtra("demo", false) && BuildConfig.DEBUG) { Engine.prefs.demo = true; Engine.restart() } else Engine.start()
+        if (intent.getBooleanExtra("demo", false) && BuildConfig.DEBUG) { Engine.prefs.demoCharging = intent.getBooleanExtra("charge", false); Engine.prefs.demo = true; Engine.restart() } else Engine.start()
         setContentView(Dash(this))
         window.insetsController?.hide(android.view.WindowInsets.Type.systemBars())
     }
 
     private class Dash(c: Context) : View(c) {
-        private val painter = Painter()
-        private var page = CarPage.TILES
-        init { setOnClickListener { page = CarPage.entries[(page.ordinal + 1) % CarPage.entries.size]; Engine.watchCells(page == CarPage.BATTERY); invalidate() } }
+        private val painter = Painter(c)
+        private var page = if (Engine.state.value.session?.kind == com.charliepup.charlieev.core.Kind.CHARGE) CarPage.CHARGING else CarPage.DRIVING
+        private var tapX = 0f; private var tapY = 0f
+        init { setOnClickListener { page = painter.pageAt(tapX, tapY) ?: page.next; Engine.watchCells(page == CarPage.BATTERY); invalidate() } }
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: android.view.MotionEvent): Boolean { tapX = e.x; tapY = e.y; return super.onTouchEvent(e) }
         override fun onDraw(c: Canvas) {
             val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
             painter.draw(c, Rect(0, 0, width, height), Engine.state.value, Engine.prefs.carTiles, Engine.prefs.units, Engine.history.usualKmPerKwh(), page, night, System.currentTimeMillis())

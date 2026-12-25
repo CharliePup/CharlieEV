@@ -2,12 +2,12 @@
 
 Live data from a Hyundai IONIQ 5 on an Android phone and on Android Auto, through a Bluetooth LE OBD2 adapter (made for the Veepeak OBDCheck BLE).
 
-- **Live tiles** on the phone and in the car: power, range estimate, battery temperature, tires, efficiency, 12 V and more. Choose and reorder them in Settings.
-- **Cells and temperatures**: every cell and every battery sensor.
-- **History**: drives and charging sessions record themselves. Share any of them as CSV.
-- **Fault codes**: reads what the car's computers have stored.
+- **Dashboard**: your car in 3D (doors, hood, tailgate, cable and headlights follow the real car), charge level, cards you choose, motors, every cell and every battery sensor with live charts.
+- **Car display**: Driving, Battery and Charging pages. Tap a page's name or the button to change; charging opens its page by itself.
+- **Sessions**: drives and charges record themselves, grouped by day, with charts, home and work tags and CSV sharing. The menu has the history of every signal for 60 days.
+- **Inspect**: fault scan, quick OBD2 check, charging unit details, and a capture for fixing wrong readings.
 
-The app only ever reads (diagnostic services 22 and 19). It never clears codes or changes anything. When the car is off it stops asking and only checks the adapter's own voltmeter.
+The app only ever reads (diagnostic services 22 and 19, and 03, 07 and 09 for the quick check). It never clears codes or changes anything. When the car is off it stops asking and only checks the adapter's own voltmeter.
 
 ## Install
 

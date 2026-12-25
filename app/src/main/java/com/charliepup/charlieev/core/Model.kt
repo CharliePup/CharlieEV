@@ -14,7 +14,7 @@ enum class Sig(val staleSec: Int) {
     DOOR_FL(60), DOOR_FR(60), DOOR_RL(60), DOOR_RR(60), HOOD(60), TRUNK(60),
     PSI_FL(180), PSI_FR(180), PSI_RL(180), PSI_RR(180),
     TIRE_C_FL(180), TIRE_C_FR(180), TIRE_C_RL(180), TIRE_C_RR(180),
-    ADAPTER_V(120),
+    ADAPTER_V(120), AUX_SOC(180), LIGHTS_ON(30), LIGHTS_LOW(30), LIGHTS_HIGH(30),
 }
 
 data class Reading(val value: Double, val at: Long)

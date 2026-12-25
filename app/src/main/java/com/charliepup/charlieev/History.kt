@@ -12,7 +12,23 @@ import kotlin.math.sin
 class History(private val dir: File) {
     val sessions = MutableStateFlow<List<SessionStats>>(emptyList())
 
-    init { dir.mkdirs(); reload() }
+    /** What the user or the phone adds to a session afterwards. */
+    data class Extra(val from: String? = null, val to: String? = null, val tag: String? = null)
+    val extras = MutableStateFlow<Map<Long, Extra>>(emptyMap())
+    private val extraFile = File(dir, "extras.txt")
+
+    init { dir.mkdirs(); reload(); extras.value = loadExtras() }
+
+    private fun loadExtras(): Map<Long, Extra> = try {
+        val j = JSONObject(extraFile.readText())
+        j.keys().asSequence().associate { k -> val o = j.getJSONObject(k); fun s(n: String) = if (o.isNull(n)) null else o.getString(n); k.toLong() to Extra(s("from"), s("to"), s("tag")) }
+    } catch (_: Exception) { emptyMap() }
+
+    @Synchronized fun extra(start: Long, change: (Extra) -> Extra) {
+        extras.value = extras.value + (start to change(extras.value[start] ?: Extra()))
+        val j = JSONObject(); for ((k, e) in extras.value) j.put(k.toString(), JSONObject().put("from", e.from).put("to", e.to).put("tag", e.tag))
+        val tmp = File(dir, "extras.tmp"); tmp.writeText(j.toString()); tmp.renameTo(extraFile)
+    }
 
     fun csv(s: SessionStats) = File(dir, "${s.start}.csv")
     private fun meta(s: SessionStats) = File(dir, "${s.start}.json")
@@ -31,7 +47,7 @@ class History(private val dir: File) {
     private fun write(s: SessionStats) {
         val j = JSONObject().put("kind", s.kind.name).put("start", s.start).put("end", s.end).put("socStart", s.socStart).put("socEnd", s.socEnd)
             .put("out", s.kwhOut).put("in", s.kwhIn).put("km", s.km).put("peakOut", s.peakOutKw).put("peakIn", s.peakInKw).put("dc", s.dc)
-            .put("tempStart", s.tempStart).put("tempEnd", s.tempEnd)
+            .put("volts", s.maxVolts).put("amps", s.maxAmps).put("tempStart", s.tempStart).put("tempEnd", s.tempEnd)
         val tmp = File(dir, "${s.start}.tmp"); tmp.writeText(j.toString()); tmp.renameTo(meta(s))
     }
 
@@ -41,7 +57,7 @@ class History(private val dir: File) {
                 val j = JSONObject(f.readText())
                 fun d(k: String) = if (j.isNull(k)) null else j.getDouble(k)
                 SessionStats(Kind.valueOf(j.getString("kind")), j.getLong("start"), j.getLong("end"), d("socStart"), d("socEnd"), d("out") ?: 0.0, d("in") ?: 0.0,
-                    d("km") ?: 0.0, d("peakOut") ?: 0.0, d("peakIn") ?: 0.0, j.optBoolean("dc"), d("tempStart"), d("tempEnd"))
+                    d("km") ?: 0.0, d("peakOut") ?: 0.0, d("peakIn") ?: 0.0, j.optBoolean("dc"), d("tempStart"), d("tempEnd"), d("volts") ?: 0.0, d("amps") ?: 0.0)
             } catch (_: Exception) { null }
         }.filter { !it.trivial }.sortedByDescending { it.start }
     }
@@ -61,8 +77,8 @@ class History(private val dir: File) {
 
     /** Made-up sessions for the demo car. */
     @Synchronized fun fillDemo(now: Long) {
-        dir.listFiles()?.forEach { it.delete() }
-        fun make(k: Kind, hoursAgo: Double, minutes: Int, soc: Double, dc: Boolean) {
+        dir.listFiles()?.forEach { it.delete() }; extras.value = emptyMap()
+        fun make(k: Kind, hoursAgo: Double, minutes: Int, soc: Double, dc: Boolean, name: Extra? = null) {
             val start = now - (hoursAgo * 3_600_000).toLong()
             var s = SessionStats(k, start, start, soc, soc, dc = dc, tempStart = 14.0)
             val step = 15_000L
@@ -74,13 +90,14 @@ class History(private val dir: File) {
                 val socNow = s.socEnd!! - kw * h / 84 * 100
                 val temp = 14.0 + x * if (dc) 22 else 7
                 s = s.copy(end = start + i * step, kwhOut = s.kwhOut + maxOf(kw, 0.0) * h, kwhIn = s.kwhIn + maxOf(-kw, 0.0) * h, km = s.km + kmh * h,
-                    socEnd = socNow, peakOutKw = maxOf(s.peakOutKw, kw), peakInKw = maxOf(s.peakInKw, -kw), tempEnd = temp)
+                    socEnd = socNow, peakOutKw = maxOf(s.peakOutKw, kw), peakInKw = maxOf(s.peakInKw, -kw), tempEnd = temp,
+                    maxVolts = maxOf(s.maxVolts, 640 + socNow * 1.2), maxAmps = maxOf(s.maxAmps, Math.abs(kw) * 1000 / (640 + socNow * 1.2)))
                 csv(s).let { f -> if (i == 0) f.writeText("time_ms,charge_pct,power_kw,speed_kmh,battery_min_c,battery_max_c,outside_c\n")
                     f.appendText("${s.end},${"%.1f".format(java.util.Locale.US, socNow)},${"%.2f".format(java.util.Locale.US, kw)},$kmh,$temp,${temp + 3},4.0\n") }
             }
-            write(s)
+            write(s); name?.let { n -> extra(s.start) { n } }
         }
-        make(Kind.DRIVE, 3.0, 34, 78.0, false); make(Kind.CHARGE, 21.0, 19, 18.0, true); make(Kind.DRIVE, 23.5, 71, 62.0, false); make(Kind.CHARGE, 40.0, 190, 41.0, false)
+        make(Kind.DRIVE, 3.0, 34, 78.0, false, Extra("Harbor Point", "Midtown", "work")); make(Kind.CHARGE, 21.0, 19, 18.0, true); make(Kind.DRIVE, 23.5, 71, 62.0, false, Extra("Lakeside", "Harbor Point", "home")); make(Kind.DRIVE, 27.0, 18, 71.0, false); make(Kind.CHARGE, 40.0, 190, 41.0, false)
         reload()
     }
 }

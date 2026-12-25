@@ -9,6 +9,10 @@ Copyright (C) 2022-2026 Michael Geddes; (C) 2019 Geir Øyvind Vælidalo; (C) 201
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-**[Hyundai-Ioniq-5-Torque-Pro-PIDs](https://github.com/Esprit1st/Hyundai-Ioniq-5-Torque-Pro-PIDs)** (CC BY-NC 4.0) and **OBD-PIDs-for-HKMC-EVs**: used to cross-check positions, and for the 12 V voltage, remaining energy and available power. Keep the app non-commercial, or replace those four, because of that licence.
+**[Hyundai-Ioniq-5-Torque-Pro-PIDs](https://github.com/Esprit1st/Hyundai-Ioniq-5-Torque-Pro-PIDs)** (CC BY-NC 4.0) and **OBD-PIDs-for-HKMC-EVs**: used to cross-check positions, and for the 12 V voltage and charge, remaining energy and available power. Keep the app non-commercial, or replace those, because of that licence.
+
+**3D car**: `assets/models/car.glb`, its studio lighting, still picture and viewer code come from [My IONIQ 5](https://github.com/CharliePup/open-blue-android-us). The model is based on ["2024 Hyundai Ioniq 5 N"](https://skfb.ly/ptJQN) by [Ddiaz Design](https://sketchfab.com/ddiaz-design), [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/), modified. **Non-commercial use only.**
+
+**Icons**: [Material Symbols](https://github.com/google/material-design-icons), Apache License 2.0. **Typeface**: [Figtree](https://github.com/erikdkennedy/figtree), SIL Open Font License 1.1.
 
 Not affiliated with Hyundai. "IONIQ" is Hyundai's trademark.

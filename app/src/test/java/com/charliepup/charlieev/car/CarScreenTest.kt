@@ -10,6 +10,7 @@ import androidx.car.app.testing.ScreenController
 import androidx.car.app.testing.TestCarContext
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
+import com.charliepup.charlieev.core.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +30,9 @@ class CarScreenTest {
         assertEquals("Battery", first.actionStrip!!.actions[0].title.toString())
         screen.onSurfaceAvailable(SurfaceContainer(Surface(SurfaceTexture(0)), 1280, 720, 160))
         screen.onVisibleAreaChanged(Rect(0, 80, 1280, 720))
+        // Tapping a page name changes the page, and so the button.
+        for (p in CarPage.entries) for (r in listOf(Rect(0, 0, 1920, 720), Rect(0, 0, 900, 720), Rect(0, 0, 400, 700))) for (st in listOf(com.charliepup.charlieev.EngineState(), com.charliepup.charlieev.EngineState(session = SessionStats(Kind.CHARGE, 0, 1, null, null))))
+            Painter(car).draw(android.graphics.Canvas(android.graphics.Bitmap.createBitmap(r.width(), r.height(), android.graphics.Bitmap.Config.ARGB_8888)), r, st, Tile.entries, Units(), 5.0, p, p == CarPage.DRIVING, 5)
         for (r in listOf(Rect(), Rect(0, 0, 40, 40), Rect(0, 0, 400, 700))) screen.onVisibleAreaChanged(r)
         screen.onSurfaceDestroyed(SurfaceContainer(null, 0, 0, 0)); screen.redraw()
         control.moveToState(Lifecycle.State.DESTROYED)

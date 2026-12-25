@@ -10,6 +10,13 @@ data class TileView(val label: String, val value: String, val unit: String = "",
     /** For the four-value tiles: front left, front right, rear left, rear right, each with its own level. */
     val corners: List<Pair<String, Level>> = emptyList())
 
+/** The little graphic under a number. All from 0 to 1, except [Middle]: -1 (full regen) to 1 (full power). */
+sealed class Bar { data class Fill(val x: Double) : Bar(); data class Pixels(val x: Double, val temp: Double? = null) : Bar(); data class Middle(val x: Double) : Bar() }
+
+/** How a battery temperature reads. The edges are this app's own choice. */
+enum class Warmth(val word: String) { COLD("cold"), COOL("cool"), IDEAL("ideal"), WARM("warm"), HOT("hot");
+    companion object { fun of(c: Double) = when { c < 10 -> COLD; c < 20 -> COOL; c <= 35 -> IDEAL; c <= Limits.TEMP_WATCH -> WARM; else -> HOT } } }
+
 data class Units(val metric: Boolean = false) {
     fun temp(c: Double) = if (metric) c else c * 9 / 5 + 32
     val tempUnit get() = if (metric) "°C" else "°F"
@@ -41,7 +48,8 @@ enum class Tile(val label: String) {
     VOLTAGE("Pack voltage"), CURRENT("Pack current"), MAX_REGEN("Regen available"), MAX_DRAW("Power available"),
     SOC_BMS("True charge level"), SOH("Battery health"), CELL_MAX("Highest cell"), CELL_MIN("Lowest cell"),
     MOTORS("Motor speed"), PEDAL("Accelerator"), HEATER("Battery heater"), ISOLATION("Isolation"),
-    TIRE_TEMP("Tire temps"), LIFETIME("Lifetime energy"), ODOMETER("Odometer");
+    TIRE_TEMP("Tire temps"), LIFETIME("Lifetime energy"), ODOMETER("Odometer"),
+    PACK("Pack"), REAR("Rear motor"), FRONT("Front motor"), CLIMATE("Climate"), LIGHTS("Headlights"), CELLS("Cells");
 
     fun view(d: TileData): TileView = with(d) {
         fun one(sig: Sig, unit: String = "", level: (Double) -> Level = { Level.NORMAL }, detail: String = "", f: (Double) -> String): TileView {
@@ -58,10 +66,10 @@ enum class Tile(val label: String) {
             RANGE -> one(Sig.ENERGY_KWH, units.distUnit) { units.dist(it * (session?.takeIf { x -> x.km > 8 }?.kmPerKwh ?: usualKmPerKwh)).roundToInt().toString() }
             POWER -> {
                 val kw = s.powerKw ?: return@with TileView(label, "–", "kW")
-                TileView(label, "%.0f".format(abs(kw)), "kW", if (kw < -0.5) (if (s.flag(Sig.CHARGING)) "charging" else "regen") else if (kw > 0.5) "using" else "", stale = !s.fresh(Sig.PACK_A, now))
+                TileView(label, "%.1f".format(abs(kw)), "kW", if (kw < -0.5) (if (s.flag(Sig.CHARGING)) "charging" else "regen") else if (kw > 0.5) "using" else "", stale = !s.fresh(Sig.PACK_A, now))
             }
             SPEED -> one(Sig.SPEED_KMH, units.speedUnit) { units.dist(it).roundToInt().toString() }
-            PACK_TEMP -> one(Sig.TEMP_MIN, units.tempUnit, { high(s[Sig.TEMP_MAX] ?: it, Limits.TEMP_WATCH, Limits.TEMP_ALERT) }, s[Sig.TEMP_MAX]?.let { "warmest ${t(it)}°" } ?: "") { t(it) }
+            PACK_TEMP -> one(Sig.TEMP_MIN, units.tempUnit, { high(s[Sig.TEMP_MAX] ?: it, Limits.TEMP_WATCH, Limits.TEMP_ALERT) }, s[Sig.TEMP_MIN]?.let { Warmth.of(it).word } ?: "") { t(it) }
             CELL_DELTA -> {
                 val mv = s.cellDeltaMv ?: return@with TileView(label, "–", "mV")
                 TileView(label, mv.roundToInt().toString(), "mV", "", high(mv, Limits.DELTA_WATCH, Limits.DELTA_ALERT), !s.fresh(Sig.CELL_MAX, now))
@@ -88,7 +96,30 @@ enum class Tile(val label: String) {
             HEATER -> one(Sig.HEATER, units.tempUnit) { t(it) }
             ISOLATION -> one(Sig.ISOLATION, "kΩ") { it.roundToInt().toString() }
             LIFETIME -> one(Sig.CUM_KWH_OUT, "kWh", detail = s[Sig.CUM_KWH_IN]?.let { "${it.roundToInt()} in" } ?: "") { it.roundToInt().toString() }
+            PACK -> one(Sig.PACK_V, "V") { it.roundToInt().toString() }
+            REAR -> one(Sig.RPM_A, "rpm") { abs(it).roundToInt().toString() }
+            FRONT -> one(Sig.RPM_B, "rpm") { abs(it).roundToInt().toString() }
+            CLIMATE -> one(Sig.CABIN_C, units.tempUnit, detail = s[Sig.OUTSIDE_C]?.let { "outside ${t(it)}°" } ?: "") { t(it) }
+            LIGHTS -> one(Sig.LIGHTS_LOW) { if (s[Sig.LIGHTS_ON] == 0.0) "Off" else if (s.flag(Sig.LIGHTS_HIGH)) "High" else if (it > 0) "On" else "Off" }
+            CELLS -> CELL_DELTA.view(d).copy(label = label)
             ODOMETER -> one(Sig.ODO_KM, units.distUnit) { "%,d".format(units.dist(it).roundToInt()) }
+        }
+    }
+
+    fun bar(d: TileData): Bar? = with(d) {
+        fun f(x: Double?, max: Double) = x?.let { Bar.Fill((abs(it) / max).coerceIn(0.0, 1.0)) }
+        when (this@Tile) {
+            SOC, RANGE, ENERGY -> (s[Sig.SOC] ?: s[Sig.SOC_BMS])?.let { Bar.Pixels(it / 100) }
+            SOC_BMS -> f(s[Sig.SOC_BMS], 100.0); SOH -> f(s[Sig.SOH], 100.0); PEDAL -> f(s[Sig.PEDAL], 100.0); AUX -> f(s[Sig.AUX_SOC], 100.0)
+            SPEED -> f(s[Sig.SPEED_KMH], 160.0)
+            POWER -> s.powerKw?.let { Bar.Middle((it / 160).coerceIn(-1.0, 1.0)) }
+            CURRENT -> s[Sig.PACK_A]?.let { Bar.Middle((it / 300).coerceIn(-1.0, 1.0)) }
+            PACK_TEMP -> s[Sig.TEMP_MIN]?.let { Bar.Pixels(((it + 10) / 60).coerceIn(0.05, 1.0), it) }
+            HEATER -> s[Sig.HEATER]?.let { Bar.Pixels(((it + 10) / 80).coerceIn(0.05, 1.0), it) }
+            MAX_REGEN -> f(s[Sig.MAX_REGEN_KW], 250.0); MAX_DRAW -> f(s[Sig.MAX_DRAW_KW], 250.0)
+            REAR -> f(s[Sig.RPM_A], 15000.0); FRONT -> f(s[Sig.RPM_B], 15000.0); MOTORS -> f(maxOf(abs(s[Sig.RPM_A] ?: 0.0), abs(s[Sig.RPM_B] ?: 0.0)), 15000.0)
+            EFFICIENCY -> f(session?.kmPerKwh, 10.0)
+            else -> null
         }
     }
 
@@ -102,8 +133,8 @@ enum class Tile(val label: String) {
     }
 
     companion object {
-        val phoneDefault = listOf(POWER, SPEED, ENERGY, RANGE, PACK_TEMP, CELL_DELTA, AUX, TIRES, TRIP, EFFICIENCY, OUTSIDE, SOH)
-        val carDefault = listOf(POWER, RANGE, PACK_TEMP, TIRES, EFFICIENCY, TRIP, AUX, CELL_DELTA)
+        val phoneDefault = listOf(POWER, SPEED, RANGE, TRIP, EFFICIENCY, PACK, AUX, TIRES, PACK_TEMP)
+        val carDefault = listOf(SOC, POWER, RANGE, TRIP, TIRES, PACK_TEMP, CELLS, AUX, SPEED, PACK, EFFICIENCY, REAR, CLIMATE, HEATER, LIGHTS, FRONT)
         fun parse(s: String?, fallback: List<Tile>): List<Tile> =
             s?.split(',')?.mapNotNull { n -> entries.firstOrNull { it.name == n } }?.distinct()?.ifEmpty { null } ?: fallback
         fun num(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else "%.1f".format(v)

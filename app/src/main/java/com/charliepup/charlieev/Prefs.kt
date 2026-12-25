@@ -29,5 +29,18 @@ class Prefs(c: Context) {
     var carTiles: List<Tile>
         get() = Tile.parse(sp.getString("carTiles", null), Tile.carDefault)
         set(v) = sp.edit().putString("carTiles", v.joinToString(",") { it.name }).apply()
+    /** The demo car is charging instead of driving. */
+    var demoCharging: Boolean
+        get() = sp.getBoolean("demoCharging", false)
+        set(v) = sp.edit().putBoolean("demoCharging", v).apply()
+    /** Title drives by town. Off until the user turns it on. */
+    var places: Boolean
+        get() = sp.getBoolean("places", false)
+        set(v) = sp.edit().putBoolean("places", v).apply()
+    var lastConnected: Long
+        get() = sp.getLong("lastConnected", 0)
+        set(v) = sp.edit().putLong("lastConnected", v).apply()
+    fun open(section: String) = sp.getBoolean("open.$section", true)
+    fun setOpen(section: String, on: Boolean) = sp.edit().putBoolean("open.$section", on).apply()
     val units get() = Units(metric)
 }

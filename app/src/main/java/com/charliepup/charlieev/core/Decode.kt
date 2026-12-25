@@ -17,13 +17,17 @@ object Ioniq5 {
     val ODO = Ask(0x7C6, 0xB002, "Odometer")
     val BODY = Ask(0x770, 0xBC03, "Doors and ignition")
 
-    val all = listOf(MAIN, PACK2) + CELLS + listOf(CLIMATE, DRIVE, TIRES, ODO, BODY)
+    val LAMPS = Ask(0x770, 0xBC09, "Headlights")
+    val LAMP_SWITCH = Ask(0x770, 0xBC10, "Headlight switch")
+    val AUX = Ask(0x7E5, 0xE011, "12 V battery")
+
+    val all = listOf(MAIN, PACK2) + CELLS + listOf(CLIMATE, DRIVE, TIRES, ODO, BODY, LAMPS, LAMP_SWITCH, AUX)
 
     /** Extra read-only pages worth having in a log, to work out what differs on newer cars. */
     val extraForLog = (0x0106..0x0111).filter { it !in 0x010A..0x010C }.map { Ask(0x7E4, it, "Battery %04X".format(it)) } +
         (0xE001..0xE00F).filter { it != 0xE004 }.map { Ask(0x7E2, it, "Vehicle control %04X".format(it)) } +
-        (0xE001..0xE011).map { Ask(0x7E5, it, "Charger unit %04X".format(it)) } +
-        listOf(0xBC04, 0xBC07, 0xBC09, 0xBC10).map { Ask(0x770, it, "Body %04X".format(it)) }
+        (0xE001..0xE010).map { Ask(0x7E5, it, "Charger unit %04X".format(it)) } +
+        listOf(0xBC04, 0xBC07).map { Ask(0x770, it, "Body %04X".format(it)) }
 
     /** Usable energy of the 84 kWh pack, used only when the car's own figure looks wrong. */
     const val PACK_KWH = 84.0
@@ -61,6 +65,11 @@ object Ioniq5 {
                 flag(Sig.DOOR_RL, it and 0x04 != 0); flag(Sig.DOOR_RR, it and 0x01 != 0)
             }
         }
+        LAMPS -> values {
+            u8(d, 6)?.let { flag(Sig.LIGHTS_LOW, it and 0xC0 == 0xC0) }; u8(d, 7)?.let { flag(Sig.LIGHTS_HIGH, it and 0x03 == 0x03) }
+        }
+        LAMP_SWITCH -> values { u8(d, 4)?.let { flag(Sig.LIGHTS_ON, it and 0xF0 == 0xF0) } }
+        AUX -> values { u8(d, 20)?.takeIf { it in 1..100 }?.let { put(Sig.AUX_SOC, it.toDouble()) } }
         else -> CELLS.indexOf(ask).let { if (it >= 0) cells(it * 32, d) else Decoded() }
     }
 
