@@ -6,7 +6,9 @@ import kotlin.math.roundToInt
 enum class Level { NORMAL, WATCH, ALERT }
 
 /** What one tile shows. [stale]: the reading is old. [value] is "–" when the car hasn't given it. */
-data class TileView(val label: String, val value: String, val unit: String = "", val detail: String = "", val level: Level = Level.NORMAL, val stale: Boolean = false)
+data class TileView(val label: String, val value: String, val unit: String = "", val detail: String = "", val level: Level = Level.NORMAL, val stale: Boolean = false,
+    /** For the four-value tiles: front left, front right, rear left, rear right, each with its own level. */
+    val corners: List<Pair<String, Level>> = emptyList())
 
 data class Units(val metric: Boolean = false) {
     fun temp(c: Double) = if (metric) c else c * 9 / 5 + 32
@@ -95,7 +97,8 @@ enum class Tile(val label: String) {
         val v = sigs.map { d.s[it] }
         if (v.all { it == null }) return TileView(label, "–", unit)
         fun x(i: Int) = v[i]?.let(f) ?: "–"
-        return TileView(label, "${x(0)}  ${x(1)}", unit, "${x(2)}  ${x(3)}", v.filterNotNull().map(level).maxBy { it.ordinal }, sigs.none { d.s.fresh(it, d.now) })
+        return TileView(label, "${x(0)}  ${x(1)}", unit, "${x(2)}  ${x(3)}", v.filterNotNull().map(level).maxBy { it.ordinal }, sigs.none { d.s.fresh(it, d.now) },
+            v.mapIndexed { i, x -> x(i) to (x?.let(level) ?: Level.NORMAL) })
     }
 
     companion object {

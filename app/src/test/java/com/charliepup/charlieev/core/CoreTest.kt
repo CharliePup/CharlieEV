@@ -126,6 +126,18 @@ class CoreTest {
         g.reset(); assertFalse(g.shouldSleep(charging(-7.0), now, true)); now += 100_000; assertFalse(g.shouldSleep(charging(-7.0), now, true))
     }
 
+    @Test fun staysAwakeInTrafficEvenIfIgnitionIsUnreadable() {
+        fun at(vararg v: Pair<Sig, Double>) = Snapshot(v.associate { it.first to Reading(it.second, now) })
+        for (s in listOf<() -> Snapshot>({ at(Sig.GEAR to 5.0, Sig.IGNITION to 0.0) }, { at(Sig.RELAY to 1.0, Sig.GEAR to 0.0) })) {
+            val g = SleepGuard(); repeat(400) { now += 1000; assertFalse(g.shouldSleep(s(), now, true)) }
+        }
+    }
+
+    @Test fun onlyTheLowTireIsFlagged() {
+        val s = Snapshot(mapOf(Sig.PSI_FL to 36.0, Sig.PSI_FR to 36.0, Sig.PSI_RL to 35.0, Sig.PSI_RR to 27.0).mapValues { Reading(it.value, now) })
+        assertEquals(listOf(Level.NORMAL, Level.NORMAL, Level.NORMAL, Level.ALERT), Tile.TIRES.view(TileData(s, null, Units(), now)).corners.map { it.second })
+    }
+
     @Test fun staleReadingsAreMarked() {
         val s = charging(-7.0); assertFalse(Tile.POWER.view(TileData(s, null, Units(), now)).stale)
         assertTrue(Tile.POWER.view(TileData(s, null, Units(), now + 60_000)).stale)

@@ -116,10 +116,11 @@ enum class Tab(val label: String, val icon: Int) {
         Text(v.label, color = c.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (t == Tile.TIRES || t == Tile.TIRE_TEMP) {
             Row {
-                Text(v.value, style = figure(27), color = c.of(v), modifier = Modifier.alignByBaseline(), maxLines = 1)
+                if (v.corners.isEmpty()) Text(v.value, style = figure(27), color = c.of(v), modifier = Modifier.alignByBaseline())
+                v.corners.take(2).forEach { (s, l) -> Text(s, style = figure(27), color = c.of(v.copy(level = l)), modifier = Modifier.width(48.dp).alignByBaseline(), maxLines = 1) }
                 Text(v.unit, color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp).alignByBaseline())
             }
-            Text(v.detail, style = figure(27), color = c.of(v), maxLines = 1)
+            Row { v.corners.drop(2).forEach { (s, l) -> Text(s, style = figure(27), color = c.of(v.copy(level = l)), modifier = Modifier.width(48.dp), maxLines = 1) } }
         } else {
             Row {
                 Text(v.value, style = figure(38), color = c.of(v), modifier = Modifier.alignByBaseline(), maxLines = 1)

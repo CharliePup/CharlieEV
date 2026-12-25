@@ -1,0 +1,43 @@
+package com.charliepup.charlieev.car
+
+import android.content.Intent
+import android.graphics.Rect
+import android.graphics.SurfaceTexture
+import android.view.Surface
+import androidx.car.app.SurfaceContainer
+import androidx.car.app.navigation.model.NavigationTemplate
+import androidx.car.app.testing.ScreenController
+import androidx.car.app.testing.TestCarContext
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The Android Auto side, checked against the library's own rules (it throws when a screen breaks them). */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class CarScreenTest {
+    @Test fun screenIsAcceptedAndChangesPage() {
+        val car = TestCarContext.createCarContext(ApplicationProvider.getApplicationContext())
+        val screen = DashScreen(car)
+        val control = ScreenController(screen).moveToState(Lifecycle.State.RESUMED)
+        val first = screen.onGetTemplate() as NavigationTemplate
+        assertEquals("Battery", first.actionStrip!!.actions[0].title.toString())
+        screen.onSurfaceAvailable(SurfaceContainer(Surface(SurfaceTexture(0)), 1280, 720, 160))
+        screen.onVisibleAreaChanged(Rect(0, 80, 1280, 720))
+        for (r in listOf(Rect(), Rect(0, 0, 40, 40), Rect(0, 0, 400, 700))) screen.onVisibleAreaChanged(r)
+        screen.onSurfaceDestroyed(SurfaceContainer(null, 0, 0, 0)); screen.redraw()
+        control.moveToState(Lifecycle.State.DESTROYED)
+    }
+
+    @Test fun androidAutoCanFindTheApp() {
+        val pm = ApplicationProvider.getApplicationContext<android.content.Context>().packageManager
+        val found = pm.queryIntentServices(Intent("androidx.car.app.CarAppService").addCategory("androidx.car.app.category.NAVIGATION").setPackage("com.charliepup.charlieev"), 0)
+        assertEquals(1, found.size); assertTrue(found[0].serviceInfo.exported)
+        Robolectric.buildService(DashService::class.java).create().destroy()
+    }
+}

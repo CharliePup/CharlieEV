@@ -157,8 +157,8 @@ object Engine {
             if (high && (!wasHigh || now - lastProbe > 300_000) || v == null && now - lastProbe > 600_000) {
                 lastProbe = now
                 var s = Snapshot()
-                for (a in listOf(Ioniq5.BODY, Ioniq5.MAIN)) (elm.read(a.tx, a.did) as? Reply.Data)?.let { s = s.plus(Ioniq5.decode(a, it.bytes), now) }
-                if (s.flag(Sig.IGNITION) || s.flag(Sig.CHARGING)) { log("Car is on"); return }
+                for (a in listOf(Ioniq5.BODY, Ioniq5.MAIN, Ioniq5.DRIVE)) (elm.read(a.tx, a.did) as? Reply.Data)?.let { s = s.plus(Ioniq5.decode(a, it.bytes), now) }
+                if (s.flag(Sig.IGNITION) || s.flag(Sig.CHARGING) || (s[Sig.GEAR] ?: 0.0) != 0.0 || s[Sig.IGNITION] == null && s.flag(Sig.RELAY)) { log("Car is on"); return }
             }
             wasHigh = high
         }

@@ -63,8 +63,12 @@ class Painter {
         fit(c, v.label, x, y + h * 0.24f, h * 0.155f, right, k.muted, word)
         val col = color(v)
         if (tile == Tile.TIRES || tile == Tile.TIRE_TEMP) {
-            val e = fit(c, v.value, x, y + h * 0.56f, h * 0.31f, right * 0.8f, col, num)
-            fit(c, v.detail, x, y + h * 0.88f, h * 0.31f, right * 0.8f, col, num)
+            if (v.corners.isEmpty()) { val e = text(c, v.value, x, y + h * 0.56f, h * 0.31f, col, num); text(c, v.unit, e + h * 0.06f, y + h * 0.56f, h * 0.14f, k.muted, word); return }
+            var e = x
+            v.corners.forEachIndexed { i, (s, l) ->
+                val end = fit(c, s, x + (i % 2) * right * 0.36f, y + h * (if (i < 2) 0.56f else 0.88f), h * 0.31f, right * 0.31f, color(v.copy(level = l)), num)
+                if (i == 1) e = end
+            }
             text(c, v.unit, e + h * 0.06f, y + h * 0.56f, h * 0.14f, k.muted, word)
             return
         }

@@ -41,7 +41,10 @@ class SleepGuard {
         val ign = s.fresh(Sig.IGNITION, now) && s.flag(Sig.IGNITION)
         val unknown = !s.fresh(Sig.IGNITION, now)
         val moving = s.fresh(Sig.SPEED_KMH, now) && (s[Sig.SPEED_KMH] ?: 0.0) > 0
-        val busy = ign || moving || (s.fresh(Sig.CHARGING, now) && s.flag(Sig.CHARGING))
+        // If this model reports ignition differently, the gear and the battery relay still tell.
+        val inGear = s.fresh(Sig.GEAR, now) && (s[Sig.GEAR] ?: 0.0) != 0.0
+        val relay = unknown && s.fresh(Sig.RELAY, now) && s.flag(Sig.RELAY)
+        val busy = ign || moving || inGear || relay || (s.fresh(Sig.CHARGING, now) && s.flag(Sig.CHARGING))
         if (busy) { idleSince = -1; return false }
         if (idleSince < 0) idleSince = now
         return now - idleSince > if (unknown) 120_000 else 45_000

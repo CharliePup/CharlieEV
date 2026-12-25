@@ -42,6 +42,7 @@ class CarPreviewActivity : Activity() {
         super.onCreate(b)
         if (intent.getBooleanExtra("demo", false) && BuildConfig.DEBUG) { Engine.prefs.demo = true; Engine.restart() } else Engine.start()
         setContentView(Dash(this))
+        window.insetsController?.hide(android.view.WindowInsets.Type.systemBars())
     }
 
     private class Dash(c: Context) : View(c) {

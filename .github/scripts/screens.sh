@@ -10,7 +10,7 @@ a shell am start -W -n $PKG/.MainActivity --ez demo true --es tab LIVE; sleep 25
 for t in BATTERY HISTORY FAULTS SETTINGS; do a shell am start -W -S -n $PKG/.MainActivity --es tab $t; sleep 14
   if [ $t = FAULTS ]; then a shell input tap 300 620; sleep 8; fi
   shot "$(echo $t | tr A-Z a-z)"; done
-a shell am start -W -S -n $PKG/.MainActivity --es tab HISTORY; sleep 5; a shell input tap 400 520; sleep 3; shot history-detail
+a shell am start -W -S -n $PKG/.MainActivity --es tab HISTORY; sleep 5; a shell input tap 400 900; sleep 3; shot history-detail
 a shell am start -W -S -n $PKG/.CarPreviewActivity; sleep 16; shot car-tiles
 a shell input tap 900 500; sleep 14; shot car-battery
 a shell cmd uimode night no; sleep 2
