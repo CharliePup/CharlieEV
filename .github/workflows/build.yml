@@ -39,7 +39,6 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash .github/scripts/screens.sh
-        env: { UPDATE_KEY: "${{ github.token }}" }
       # The app finds this release by itself. Only for main, and only after everything above passed.
       - name: Publish the update
         if: github.ref == 'refs/heads/main'

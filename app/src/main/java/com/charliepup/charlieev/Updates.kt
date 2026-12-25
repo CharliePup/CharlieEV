@@ -109,7 +109,7 @@ object Updates {
             val r = a?.let { Release(j.getString("tag_name").removePrefix("v"), j.optString("body").trim(), it.getString("url"), it.getLong("size"), it.optString("digest").takeIf { d -> d.startsWith("sha256:") }?.substring(7)) }
             val fresh = r?.takeIf { Version.newer(it.version, BuildConfig.VERSION_NAME) && it.asset.startsWith("$REPO/") }
             done(fresh); if (tell && fresh != null) notifyOnce(fresh)
-        } catch (e: Exception) { state.update { it.copy(busy = null, problem = e.words("Couldn't reach GitHub. Check your connection and try again.")) } }
+        } catch (e: Exception) { android.util.Log.w("CharlieEV", "Update check failed", e); state.update { it.copy(busy = null, problem = e.words("Couldn't reach GitHub. Check your connection and try again.")) } }
     }
 
     private fun done(r: Release?) { val now = System.currentTimeMillis(); sp.edit().putLong("checked", now).apply(); state.update { it.copy(ready = r, busy = null, problem = null, checkedAt = now) } }
@@ -139,7 +139,7 @@ object Updates {
         state.update { it.copy(busy = "Downloading", problem = null) }
         scope.launch {
             try { val f = download(r); state.update { it.copy(busy = null) }; hand(a, f) }
-            catch (e: Exception) { state.update { it.copy(busy = null, problem = e.words("The download stopped. Try again.")) } }
+            catch (e: Exception) { android.util.Log.w("CharlieEV", "Download failed", e); state.update { it.copy(busy = null, problem = e.words("The download stopped. Try again.")) } }
         }
     }
 
