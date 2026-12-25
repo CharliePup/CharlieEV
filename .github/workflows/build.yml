@@ -17,7 +17,11 @@ jobs:
         run: |
           set -o pipefail; mkdir -p out
           chmod +x gradlew; ./gradlew --console=plain testDebugUnitTest assembleDebug 2>&1 | tee out/build.log || { cat app/build/test-results/testDebugUnitTest/*.xml > out/tests.txt; exit 1; }
-          cp app/build/outputs/apk/debug/app-debug.apk out/CharlieEV.apk
+          cp app/build/outputs/apk/debug/app-debug.apk test.apk
+          # The same app for real phones, without the emulator's half.
+          ./gradlew -q assembleDebug -Pabi=arm64-v8a && cp app/build/outputs/apk/debug/app-debug.apk out/CharlieEV.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: test-apk, path: test.apk }
       - uses: actions/upload-artifact@v4
         with: { name: CharlieEV-apk, path: out/CharlieEV.apk }
       # Opens every screen on a real Android system with the demo car, and fails if the app closes.
@@ -42,3 +46,24 @@ jobs:
           echo "${{ job.status }} $GITHUB_SHA" > out/status.txt
           cd out && git init -q -b latest-build && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
           git add -A && git commit -qm "Build of $GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" latest-build
+
+  car3d:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { gpu: [swangle_indirect, swiftshader_indirect, guest] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: test-apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with: { api-level: 33, target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, heap-size: 1024M, disable-animations: true, emulator-options: "-no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot", script: bash .github/scripts/car3d.sh }
+      - run: |
+          mkdir -p out3 && cd out3 && echo "$GITHUB_SHA" > sha.txt && git init -q -b x && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "3D car on ${{ matrix.gpu }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" x:car3d-${{ matrix.gpu }}

@@ -28,12 +28,15 @@ fun Snapshot.pose(now: Long): CarPose {
         on(Sig.PLUG_AC) || on(Sig.PLUG_DC) || on(Sig.CHARGING), on(Sig.CHARGING), on(Sig.LIGHTS_ON) && (on(Sig.LIGHTS_LOW) || on(Sig.LIGHTS_HIGH)))
 }
 
+/** Tests on emulators without a graphics chip show the still picture. */
+var only2D = false
+
 /** Lamp centres on the model, in metres (left side; mirrored for the right). */
 private val lamps = listOf(doubleArrayOf(0.52, 0.70, 2.2), doubleArrayOf(0.74, 0.71, 2.13))
 
 /** The IONIQ 5 from My IONIQ 5, following the car: doors, hood, tailgate, charging cable and headlights. Drag it round. */
 @Composable fun Car3D(pose: CarPose, dark: Boolean, modifier: Modifier = Modifier) {
-    var failed by remember { mutableStateOf(false) }; var ready by remember { mutableStateOf(false) }; var moved by remember { mutableIntStateOf(0) }
+    var failed by remember { mutableStateOf(only2D) }; var ready by remember { mutableStateOf(false) }; var moved by remember { mutableIntStateOf(0) }
     var car by remember { mutableStateOf<CarRenderer?>(null) }
     val now by rememberUpdatedState(pose)
     Box(modifier.semantics { contentDescription = "Your car" + if (pose.lights) ", headlights on" else "" }) {

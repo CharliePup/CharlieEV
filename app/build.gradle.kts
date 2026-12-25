@@ -14,7 +14,7 @@ android {
         versionCode = 2
         versionName = "0.2.0"
         // The 3D car needs native code: real phones, and the emulator GitHub tests on.
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        ndk { abiFilters += (findProperty("abi") as String?)?.let { listOf(it) } ?: listOf("arm64-v8a", "x86_64") }
     }
     // One fixed test key for every build, so a new version installs over the old one and keeps the recordings.
     // It is not a secret and must not be used for a Play Store release.

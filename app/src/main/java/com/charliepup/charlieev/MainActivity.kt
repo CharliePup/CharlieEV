@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         enableEdgeToEdge()
+        if (BuildConfig.DEBUG && intent.hasExtra("still")) com.charliepup.charlieev.ui.only2D = intent.getBooleanExtra("still", false)
         if (b == null && intent.getBooleanExtra("demo", false) && BuildConfig.DEBUG) { Engine.prefs.demoCharging = intent.getBooleanExtra("charge", false); Engine.prefs.demo = true; Engine.restart() }
         val first = Tab.entries.firstOrNull { it.name == intent.getStringExtra("tab") } ?: Tab.DASHBOARD
         setContent { Root(first, intent.getIntExtra("scroll", 0)) }
