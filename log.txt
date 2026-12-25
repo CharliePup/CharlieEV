@@ -1,0 +1,120 @@
+12-25 15:00:49.165  3120  3120 V GraphicsEnvironment: ANGLE GameManagerService for com.charliepup.charlieev: false
+12-25 15:00:49.386   975   975 D CarrierSvcBindHelper: onPackageAdded: com.charliepup.charlieev
+12-25 15:00:49.445   480  1965 D CoreBackPreview: Window{268b274 u0 com.charliepup.charlieev/com.charliepup.charlieev.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@64a1b5e, mPriority=0}
+12-25 15:00:49.620   480   570 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{8662209 com.google.android.as/10117} BLOCKED
+12-25 15:00:49.944   975   975 D CarrierSvcBindHelper: onPackageModified: com.charliepup.charlieev
+12-25 15:00:49.982  3120  3120 I Filament: FEngine (64 bits) created at 0x7271b17c4430 (threading is enabled)
+12-25 15:00:49.986  3120  3223 D Filament: Using ASurfaceTexture
+12-25 15:00:49.986  3120  3223 I Filament: FEngine resolved backend: OpenGL
+12-25 15:00:50.028  3120  3223 V Filament: [Google (Google Inc. (Google))], [Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))], [OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))], [OpenGL ES GLSL ES 3.10]
+12-25 15:00:50.029  3120  3223 V Filament: Feature level: 1
+12-25 15:00:50.029  3120  3223 V Filament: Active workarounds: 
+12-25 15:00:50.039  3120  3120 I Filament: Backend feature level: 1
+12-25 15:00:50.039  3120  3120 I Filament: FEngine feature level: 1
+12-25 15:00:50.132   975   975 D ImsResolver: maybeAddedImsService, packageName: com.charliepup.charlieev
+12-25 15:00:54.020   975   975 D ImsResolver: maybeAddedImsService, packageName: com.charliepup.charlieev
+12-25 15:00:54.551  1009  1069 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.charliepup.charlieev/com.charliepup.charlieev.MainActivity}
+12-25 15:00:54.618  3120  3130 I iepup.charlieev: NativeAlloc concurrent copying GC freed 275377(10211KB) AllocSpace objects, 16(32MB) LOS objects, 49% free, 5489KB/10MB, paused 45us,5us total 193.260ms
+12-25 15:00:56.005  3120  3418 D ProfileInstaller: Installing profile for com.charliepup.charlieev
+12-25 15:00:57.522  3120  3130 I iepup.charlieev: Background young concurrent copying GC freed 124964(3965KB) AllocSpace objects, 2(68KB) LOS objects, 35% free, 7094KB/10MB, paused 19us,8us total 432.833ms
+12-25 15:00:58.912   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{2e916c com.google.android.apps.messaging/10113} BLOCKED
+12-25 15:00:58.912   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{8183e17 com.google.android.gm/10144} BLOCKED
+12-25 15:00:58.922   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{faf2d9c com.google.android.partnersetup/10103} BLOCKED
+12-25 15:00:59.026  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.charliepup.charlieev fieldId=-1 fieldName=null extras=null}, false)
+12-25 15:01:00.170  3120  3130 I iepup.charlieev: Background concurrent copying GC freed 159906(4876KB) AllocSpace objects, 1(44KB) LOS objects, 49% free, 6798KB/13MB, paused 5.852ms,6us total 460.564ms
+12-25 15:01:00.409  3120  3129 I iepup.charlieev: Compiler allocated 4193KB to compile void com.charliepup.charlieev.ui.PartsKt.Chart-egy_3UM(java.lang.String, java.lang.String, java.util.List, androidx.compose.ui.Modifier, boolean, boolean, kotlin.ranges.ClosedFloatingPointRange, float, androidx.compose.runtime.Composer, int, int)
+12-25 15:01:00.936  3120  3129 I iepup.charlieev: Compiler allocated 5022KB to compile void com.charliepup.charlieev.ui.DashboardKt.Dashboard(com.charliepup.charlieev.EngineState, boolean, int, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 15:01:03.066  3120  3130 W iepup.charlieev: Suspending all threads took: 10.653ms
+12-25 15:01:03.108  3120  3130 I iepup.charlieev: Background young concurrent copying GC freed 225218(6827KB) AllocSpace objects, 0(0B) LOS objects, 42% free, 7763KB/13MB, paused 114us,10.718ms total 506.791ms
+12-25 15:01:05.087  3120  3130 I iepup.charlieev: Background concurrent copying GC freed 259796(7812KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6270KB/12MB, paused 20us,19us total 386.012ms
+12-25 15:01:07.840  3120  3129 I iepup.charlieev: Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
+12-25 15:01:07.933  3120  3130 I iepup.charlieev: Background young concurrent copying GC freed 183466(5551KB) AllocSpace objects, 0(0B) LOS objects, 39% free, 7535KB/12MB, paused 19us,21us total 431.054ms
+12-25 15:01:09.404  1270  3510 I BlockstoreStorage: Clearing Blockstore Data for package com.charliepup.charlieev [CONTEXT service_id=258 ]
+12-25 15:01:10.193  3120  3130 I iepup.charlieev: Background concurrent copying GC freed 213517(6481KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7550KB/14MB, paused 17us,9us total 517.208ms
+12-25 15:01:10.293   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{c6732b7 com.google.android.apps.messaging/10113} BLOCKED
+12-25 15:01:10.293   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{9ee8a24 com.android.remoteprovisioner/10151} BLOCKED
+12-25 15:01:15.838  3120  3130 I iepup.charlieev: Background young concurrent copying GC freed 265722(8059KB) AllocSpace objects, 0(0B) LOS objects, 51% free, 7297KB/14MB, paused 44us,8us total 160.983ms
+12-25 15:01:19.850  3120  3130 I iepup.charlieev: Background concurrent copying GC freed 299946(9078KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7083KB/13MB, paused 5.399ms,66us total 429.331ms
+12-25 15:01:25.302   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{fc2fbbc com.google.android.googlequicksearchbox/10119} BLOCKED
+12-25 15:01:25.302   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{e20a745 com.android.camera2/10142} BLOCKED
+12-25 15:01:25.302   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{b3c6e9a com.google.android.apps.docs/10123} BLOCKED
+12-25 15:01:25.302   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{5d4b04 com.google.android.calendar/10122} BLOCKED
+12-25 15:01:25.302   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{78a33cb com.google.android.settings.intelligence/10107} BLOCKED
+12-25 15:01:25.673  3120  3130 I iepup.charlieev: Background young concurrent copying GC freed 237694(7147KB) AllocSpace objects, 0(0B) LOS objects, 50% free, 7071KB/13MB, paused 6.541ms,8us total 113.413ms
+12-25 15:01:30.991   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{d9c281d com.google.android.googlequicksearchbox/10119} BLOCKED
+12-25 15:01:30.991   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{3241a92 com.android.remoteprovisioner/10151} BLOCKED
+12-25 15:01:31.717  3120  3130 I iepup.charlieev: Background concurrent copying GC freed 276435(8321KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6302KB/12MB, paused 17us,8us total 434.243ms
+12-25 15:01:33.003   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{9bd6938 com.google.android.apps.maps/10138} BLOCKED
+12-25 15:01:34.026  3120  3130 I iepup.charlieev: Background young concurrent copying GC freed 183471(5584KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 6733KB/12MB, paused 20us,9us total 108.293ms
+12-25 15:01:34.404   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{613e443 com.google.android.apps.maps/10138} BLOCKED
+12-25 15:01:36.000  3120  3130 I iepup.charlieev: Background concurrent copying GC freed 229497(6961KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6316KB/12MB, paused 4.771ms,9us total 301.086ms
+12-25 15:01:38.181   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{376e9bd com.google.android.apps.photos/10141} BLOCKED
+12-25 15:01:42.940  3120  3130 I iepup.charlieev: Background young concurrent copying GC freed 182080(5560KB) AllocSpace objects, 0(0B) LOS objects, 41% free, 7399KB/12MB, paused 21us,8us total 210.632ms
+12-25 15:01:51.771   480   533 I AppsFilter: interaction: PackageSetting{4ea8c1b com.charliepup.charlieev/10174} -> PackageSetting{641f16a com.google.android.googlequicksearchbox/10119} BLOCKED
+12-25 15:01:54.664  3120  3130 W iepup.charlieev: Suspending all threads took: 5.056ms
+12-25 15:01:54.863  3120  3130 I iepup.charlieev: Background concurrent copying GC freed 211344(6362KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7917KB/15MB, paused 23us,5.131ms total 2.956s
+12-25 15:01:58.588   480  1066 I ActivityManager: Force stopping com.charliepup.charlieev appid=10174 user=0: from pid 4709
+12-25 15:01:58.589   480  1066 I ActivityManager: Killing 3120:com.charliepup.charlieev/u0a174 (adj 0): stop com.charliepup.charlieev due to from pid 4709
+12-25 15:01:58.646   480  1562 I WindowManager: WIN DEATH: Window{268b274 u0 com.charliepup.charlieev/com.charliepup.charlieev.MainActivity}
+12-25 15:01:58.646   480  1562 W InputManager-JNI: Input channel object '268b274 com.charliepup.charlieev/com.charliepup.charlieev.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 15:01:58.658   480  1066 W ActivityTaskManager: Force removing ActivityRecord{ca7839a u0 com.charliepup.charlieev/.MainActivity} t9 f}}: app died, no saved state
+12-25 15:01:58.880   480  2196 V ActivityManager: Got obituary of 3120:com.charliepup.charlieev
+12-25 15:01:59.034   975   975 D CarrierSvcBindHelper: onHandleForceStop: [com.charliepup.charlieev]
+12-25 15:01:59.047   480  1066 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.charliepup.charlieev/.MainActivity (has extras)} from uid 2000
+12-25 15:01:59.131   480   511 I ActivityManager: Start proc 4727:com.charliepup.charlieev/u0a174 for next-top-activity {com.charliepup.charlieev/com.charliepup.charlieev.MainActivity}
+12-25 15:01:59.145  4727  4727 I iepup.charlieev: Late-enabling -Xcheck:jni
+12-25 15:01:59.188  4727  4727 I iepup.charlieev: Using CollectorTypeCC GC.
+12-25 15:01:59.205  4727  4727 W iepup.charlieev: Unexpected CPU variant for x86: x86_64.
+12-25 15:01:59.205  4727  4727 W iepup.charlieev: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-25 15:01:59.222   480   497 D CoreBackPreview: Window{9973811 u0 Splash Screen com.charliepup.charlieev}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@75e4f77, mPriority=0}
+12-25 15:01:59.501  4727  4727 W ziparchive: Unable to open '/data/app/~~S3xB-cCHvsH3u0PlQl0NLQ==/com.charliepup.charlieev-eT_WSpeJ5hITokSlYHBleQ==/base.dm': No such file or directory
+12-25 15:01:59.501  4727  4727 W ziparchive: Unable to open '/data/app/~~S3xB-cCHvsH3u0PlQl0NLQ==/com.charliepup.charlieev-eT_WSpeJ5hITokSlYHBleQ==/base.dm': No such file or directory
+12-25 15:01:59.800  4727  4727 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~S3xB-cCHvsH3u0PlQl0NLQ==/com.charliepup.charlieev-eT_WSpeJ5hITokSlYHBleQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~S3xB-cCHvsH3u0PlQl0NLQ==/com.charliepup.charlieev-eT_WSpeJ5hITokSlYHBleQ==/lib/x86_64:/data/app/~~S3xB-cCHvsH3u0PlQl0NLQ==/com.charliepup.charlieev-eT_WSpeJ5hITokSlYHBleQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.charliepup.charlieev
+12-25 15:01:59.812  4727  4727 V GraphicsEnvironment: ANGLE Developer option for 'com.charliepup.charlieev' set to: 'default'
+12-25 15:01:59.812  4727  4727 V GraphicsEnvironment: ANGLE GameManagerService for com.charliepup.charlieev: false
+12-25 15:02:00.216   480   497 D CoreBackPreview: Window{d776587 u0 com.charliepup.charlieev/com.charliepup.charlieev.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@de91452, mPriority=0}
+12-25 15:02:00.429   480  1562 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{8662209 com.google.android.as/10117} BLOCKED
+12-25 15:02:00.736   480  1052 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{1fc441e com.google.android.gm/10144} BLOCKED
+12-25 15:02:00.862  4727  4727 I Filament: FEngine (64 bits) created at 0x7271b17c3220 (threading is enabled)
+12-25 15:02:00.862  4727  4827 D Filament: Using ASurfaceTexture
+12-25 15:02:00.862  4727  4827 I Filament: FEngine resolved backend: OpenGL
+12-25 15:02:00.891  4727  4827 V Filament: [Google (Google Inc. (Google))], [Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))], [OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))], [OpenGL ES GLSL ES 3.10]
+12-25 15:02:00.893  4727  4827 V Filament: Feature level: 1
+12-25 15:02:00.893  4727  4827 V Filament: Active workarounds: 
+12-25 15:02:00.897  4727  4727 I Filament: Backend feature level: 1
+12-25 15:02:00.900  4727  4727 I Filament: FEngine feature level: 1
+12-25 15:02:01.725   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{5a2fa8a com.google.android.gm/10144} BLOCKED
+12-25 15:02:01.776  4727  4736 I iepup.charlieev: NativeAlloc concurrent copying GC freed 43944(2815KB) AllocSpace objects, 18(32MB) LOS objects, 49% free, 5042KB/10085KB, paused 81us,41us total 300.307ms
+12-25 15:02:02.832   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{ede9412 com.google.android.googlequicksearchbox/10119} BLOCKED
+12-25 15:02:02.832   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{dceb7e3 com.google.android.gm/10144} BLOCKED
+12-25 15:02:05.608   480   499 W ziparchive: Unable to open '/data/app/~~S3xB-cCHvsH3u0PlQl0NLQ==/com.charliepup.charlieev-eT_WSpeJ5hITokSlYHBleQ==/base.dm': No such file or directory
+12-25 15:02:05.613   480   499 I ActivityTaskManager: Displayed com.charliepup.charlieev/.MainActivity: +6s489ms
+12-25 15:02:05.687   480   569 D CoreBackPreview: Window{9973811 u0 Splash Screen com.charliepup.charlieev EXITING}: Setting back callback null
+12-25 15:02:05.687   480  2036 W InputManager-JNI: Input channel object '9973811 Splash Screen com.charliepup.charlieev (client)' was disposed without first being removed with the input manager!
+12-25 15:02:06.505  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.charliepup.charlieev fieldId=-1 fieldName=null extras=null}, false)
+12-25 15:02:06.625  4727  5017 D ProfileInstaller: Installing profile for com.charliepup.charlieev
+12-25 15:02:07.214  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 97482(3116KB) AllocSpace objects, 1(24KB) LOS objects, 29% free, 7079KB/10085KB, paused 49us,6us total 355.340ms
+12-25 15:02:08.052   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{ca4acd1 com.google.android.youtube/10140} BLOCKED
+12-25 15:02:08.052   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{9d88ae6 com.google.android.apps.maps/10138} BLOCKED
+12-25 15:02:08.082  4727  4735 I iepup.charlieev: Compiler allocated 4199KB to compile void com.charliepup.charlieev.ui.PartsKt.Chart-egy_3UM(java.lang.String, java.lang.String, java.util.List, androidx.compose.ui.Modifier, boolean, boolean, kotlin.ranges.ClosedFloatingPointRange, float, androidx.compose.runtime.Composer, int, int)
+12-25 15:02:08.244  4727  4736 I iepup.charlieev: Background concurrent copying GC freed 96770(3000KB) AllocSpace objects, 2(88KB) LOS objects, 49% free, 6679KB/13MB, paused 48us,7us total 207.828ms
+12-25 15:02:08.570   480  2442 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{81654ec com.google.android.settings.intelligence/10107} BLOCKED
+12-25 15:02:08.571   480   497 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{9ea40b5 com.google.android.settings.intelligence/10107} BLOCKED
+12-25 15:02:08.634  4727  4735 I iepup.charlieev: Compiler allocated 5050KB to compile void com.charliepup.charlieev.ui.DashboardKt.Dashboard(com.charliepup.charlieev.EngineState, boolean, int, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int)
+12-25 15:02:09.250   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{8da9159 com.google.android.projection.gearhead/10108} BLOCKED
+12-25 15:02:10.424   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{1dc14b0 com.google.android.setupwizard/10115} BLOCKED
+12-25 15:02:10.424   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{9229f29 com.google.android.settings.intelligence/10107} BLOCKED
+12-25 15:02:10.433  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 217591(6547KB) AllocSpace objects, 0(0B) LOS objects, 47% free, 7011KB/13MB, paused 1.212ms,6us total 142.225ms
+12-25 15:02:12.542  4727  4736 I iepup.charlieev: Background concurrent copying GC freed 226481(6839KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6828KB/13MB, paused 18us,169us total 369.819ms
+12-25 15:02:15.047  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 202982(6092KB) AllocSpace objects, 0(0B) LOS objects, 45% free, 7487KB/13MB, paused 229us,8us total 125.942ms
+12-25 15:02:16.525  4727  4735 I iepup.charlieev: Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
+12-25 15:02:20.184  4727  4736 I iepup.charlieev: Background concurrent copying GC freed 226126(6788KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6971KB/13MB, paused 53us,28us total 1.831s
+12-25 15:02:25.577  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 215426(6492KB) AllocSpace objects, 0(0B) LOS objects, 47% free, 7263KB/13MB, paused 3.250ms,8us total 129.611ms
+12-25 15:02:27.412  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 212021(6393KB) AllocSpace objects, 0(0B) LOS objects, 44% free, 7718KB/13MB, paused 5.067ms,8us total 140.149ms
+12-25 15:02:29.555  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 196717(5974KB) AllocSpace objects, 0(0B) LOS objects, 44% free, 7712KB/13MB, paused 32us,9us total 243.465ms
+12-25 15:02:31.790   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{3a62909 com.google.android.gm/10144} BLOCKED
+12-25 15:02:34.603  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 202285(6125KB) AllocSpace objects, 0(0B) LOS objects, 41% free, 7959KB/13MB, paused 216us,11us total 174.024ms
+12-25 15:02:38.572  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 206545(6245KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 7333KB/13MB, paused 31us,8us total 161.091ms
+12-25 15:02:40.959  4727  4736 I iepup.charlieev: Background concurrent copying GC freed 239634(7229KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6904KB/13MB, paused 43us,12us total 164.502ms
+12-25 15:02:43.322  4727  4736 I iepup.charlieev: Background young concurrent copying GC freed 205232(6183KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 7376KB/13MB, paused 48us,21us total 117.235ms
+12-25 15:02:46.370   480   533 I AppsFilter: interaction: PackageSetting{c55d13f com.charliepup.charlieev/10174} -> PackageSetting{55a3a59 com.google.android.as/10117} BLOCKED
