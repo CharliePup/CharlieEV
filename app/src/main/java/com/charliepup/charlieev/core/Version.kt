@@ -7,5 +7,5 @@ object Version {
         for (i in 0 until maxOf(a.size, b.size)) { val d = a.getOrElse(i) { 0 }.compareTo(b.getOrElse(i) { 0 }); if (d != 0) return d > 0 }
         return false
     }
-    private fun parts(s: String) = s.trim().removePrefix("v").split('.').map { it.toIntOrNull() ?: return null }
+    private fun parts(s: String): List<Int>? = s.trim().removePrefix("v").split('.').map { it.toIntOrNull() ?: return null }
 }
