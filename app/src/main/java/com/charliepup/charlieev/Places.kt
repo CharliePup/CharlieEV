@@ -21,7 +21,7 @@ object Places {
         return try {
             val lm = c.getSystemService(LocationManager::class.java)
             val p = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).firstOrNull { it in lm.allProviders && lm.isProviderEnabled(it) } ?: return null
-            val at = withTimeoutOrNull(20_000) { suspendCancellableCoroutine { k -> lm.getCurrentLocation(p, null, { it.run() }) { l -> if (k.isActive) k.resume(l) } } } ?: return null
+            val at = withTimeoutOrNull(20_000) { suspendCancellableCoroutine<android.location.Location?> { k -> lm.getCurrentLocation(p, null, { it.run() }) { l -> if (k.isActive) k.resume(l) } } } ?: return null
             Geocoder(c, Locale.getDefault()).getFromLocation(at.latitude, at.longitude, 1)?.firstOrNull()?.let { it.subLocality ?: it.locality ?: it.subAdminArea }
         } catch (_: Exception) { null }
     }

@@ -21,7 +21,8 @@ class History(private val dir: File) {
 
     private fun loadExtras(): Map<Long, Extra> = try {
         val j = JSONObject(extraFile.readText())
-        j.keys().asSequence().associate { k -> val o = j.getJSONObject(k); fun s(n: String) = if (o.isNull(n)) null else o.getString(n); k.toLong() to Extra(s("from"), s("to"), s("tag")) }
+        j.keys().asSequence().associate { k -> val o = j.getJSONObject(k); fun s(n: String) = if (o.isNull(n)) null else o.getString(n)
+        k.toLong() to Extra(s("from"), s("to"), s("tag")) }
     } catch (_: Exception) { emptyMap() }
 
     @Synchronized fun extra(start: Long, change: (Extra) -> Extra) {

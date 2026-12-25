@@ -9,7 +9,8 @@ class Palette(val dark: Boolean, val ground: Int, val glow: Int, val card: Int, 
         val day = Palette(false, 0xFFE8EEF4.toInt(), 0xFFD3E2EE.toInt(), 0xFFFFFFFF.toInt(), 0xFFEEF3F7.toInt(), 0xFFD3DDE6.toInt(), 0xFF0F1B28.toInt(), 0xFF526377.toInt(), 0xFF1B74B4.toInt(), 0xFFD5DEE7.toInt(),
             0xFF0E7F57.toInt(), 0xFF9A5B00.toInt(), 0xFFC0311F.toInt(), 0xFF3B5BC4.toInt(), 0xFFFFFFFF.toInt())
     }
-    fun mix(a: Int, b: Int, t: Float): Int { fun c(s: Int) = ((a ushr s and 255) * (1 - t) + (b ushr s and 255) * t).toInt() shl s; return (255 shl 24) or c(16) or c(8) or c(0) }
+    fun mix(a: Int, b: Int, t: Float): Int { fun c(s: Int) = ((a ushr s and 255) * (1 - t) + (b ushr s and 255) * t).toInt() shl s
+    return (255 shl 24) or c(16) or c(8) or c(0) }
     /** A quiet tint of a colour on a card. */
     fun tint(c: Int) = mix(card, c, 0.2f)
 }

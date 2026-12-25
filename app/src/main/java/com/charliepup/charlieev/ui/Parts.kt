@@ -149,7 +149,8 @@ private val dayName = java.text.SimpleDateFormat("MMM d", java.util.Locale.getDe
         Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(height).semantics { contentDescription = "$title from ${figures(lo, hi - lo)} to ${figures(hi, hi - lo)} $unit" }
             .pointerInputDrag { at = it }) {
             val left = 40.dp.toPx(); val base = size.height - 20.dp.toPx(); val w = size.width - left
-            fun y(v: Double) = (4.dp.toPx() + (hi - v) / (hi - lo) * (base - 4.dp.toPx())).toFloat(); fun x(t: Long) = left + w * ((t - t0).toFloat() / span)
+            fun y(v: Double) = (4.dp.toPx() + (hi - v) / (hi - lo) * (base - 4.dp.toPx())).toFloat()
+            fun x(t: Long) = left + w * ((t - t0).toFloat() / span)
             band?.let { val a = y(min(hi, it.endInclusive)); val b = y(max(lo, it.start)); if (b > a) drawRect(c.regen.copy(alpha = 0.12f), Offset(left, a), Size(w, b - a)) }
             var v = lo; while (v <= hi + step / 2) { drawLine(c.line, Offset(left, y(v)), Offset(size.width, y(v)), 1.dp.toPx()); label(m, figures(v, step * 3).removeSuffix(".00").removeSuffix(".0"), small, Offset(0f, y(v) - 8.dp.toPx())); v += step }
             if (lo < 0 && hi > 0) drawLine(c.muted, Offset(left, y(0.0)), Offset(size.width, y(0.0)), 1.dp.toPx())

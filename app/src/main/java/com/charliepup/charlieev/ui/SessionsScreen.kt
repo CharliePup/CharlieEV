@@ -107,7 +107,7 @@ private fun tagIcon(t: String?) = when (t) { "home" -> R.drawable.ic_home; "work
             put(R.drawable.ic_schedule, c.cool, Tile.duration(s.seconds), "Time")
             if (drive) { put(R.drawable.ic_bolt, c.draw, "%.1f kWh".format(s.netKwh), "Energy used"); put(R.drawable.ic_query_stats, c.steel, s.kmPerKwh?.let { "%.1f".format(u.efficiency(it)) } ?: "–", u.effUnit); put(R.drawable.ic_battery_charging_full, c.regen, "%.1f kWh".format(s.kwhIn), "Regen"); put(R.drawable.ic_speed, c.draw, "%.0f kW".format(s.peakOutKw), "Peak power"); if (hours > .01) put(R.drawable.ic_route, c.steel, "%.0f ${u.speedUnit}".format(u.dist(s.km / hours)), "Average speed") }
             else { put(R.drawable.ic_bolt, c.draw, "%.1f kWh".format(s.kwhIn), "Added"); if (hours > .01) put(R.drawable.ic_speed, c.regen, "%.0f kW".format(s.kwhIn / hours), "Average power"); put(R.drawable.ic_ev_station, c.steel, if (s.dc) "DC" else "AC", "Type"); if (s.maxVolts > 0) put(R.drawable.ic_battery_charging_full, c.steel, "%.0f V".format(s.maxVolts), "Highest voltage"); if (s.maxAmps > 0) put(R.drawable.ic_query_stats, c.draw, "%.0f A".format(s.maxAmps), "Highest current") }
-            temps?.let { put(R.drawable.ic_thermostat, c.alert, it.first + it.second, "Battery temp") }
+            temps?.let { put(R.drawable.ic_device_thermostat, c.alert, it.first + it.second, "Battery temp") }
         }
         for (r in boxes.chunked(3)) Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) { for (q in r) Column(Modifier.weight(1f).fillMaxHeight().clip(CardShape).then(Modifier).cardColor().padding(13.dp)) { Glyph(q.icon, q.tint, 22.dp); Text(q.value, color = c.ink, style = figure(16), modifier = Modifier.padding(top = 14.dp)); Text(q.name, color = c.muted, fontSize = 13.sp) }; repeat(3 - r.size) { Spacer(Modifier.weight(1f)) } }
         val y = x; if (y != null && y.size > 3) {
@@ -127,7 +127,8 @@ private class Quad(val icon: Int, val tint: Color, val value: String, val name: 
 @Composable private fun Modifier.cardColor() = this.then(Modifier.background(colors.card))
 
 private fun summaryCsv(c: android.content.Context, all: List<SessionStats>, x: Map<Long, History.Extra>) = java.io.File(java.io.File(c.cacheDir, "share").apply { mkdirs() }, "charlieev-sessions.csv").apply {
-    fun q(s: String?) = "\"" + (s ?: "").replace("\"", "\"\"") + "\""; val iso = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+    fun q(s: String?) = "\"" + (s ?: "").replace("\"", "\"\"") + "\""
+    val iso = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
     writeText("kind,start,end,from,to,tag,km,kwh_used,kwh_in,charge_start,charge_end,peak_out_kw,peak_in_kw\n" + all.joinToString("\n") { s -> val e = x[s.start]; listOf(s.kind.name.lowercase(), iso.format(Date(s.start)), iso.format(Date(s.end)), q(e?.from), q(e?.to), e?.tag ?: "", "%.1f".format(Locale.US, s.km), "%.2f".format(Locale.US, s.kwhOut), "%.2f".format(Locale.US, s.kwhIn), s.socStart ?: "", s.socEnd ?: "", "%.0f".format(Locale.US, s.peakOutKw), "%.0f".format(Locale.US, s.peakInKw)).joinToString(",") } + "\n")
 }
 

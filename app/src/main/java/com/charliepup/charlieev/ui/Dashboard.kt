@@ -139,7 +139,8 @@ import kotlin.math.roundToInt
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { for (r in t.chunked(8)) Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         for (e in r) Column(Modifier.weight(1f).background(Color(Painter.warm(c.raw, e.value)), BoxShape).padding(vertical = 6.dp).semantics(mergeDescendants = true) { contentDescription = "Sensor ${e.key + 1}" }, horizontalAlignment = Alignment.CenterHorizontally) { Text("${f(e.value)}°", style = figure(14), color = c.on, maxLines = 1); Text("${e.key + 1}", color = c.on, fontSize = 11.sp, lineHeight = 13.sp) }
         repeat(8 - r.size) { Spacer(Modifier.weight(1f)) } } }
-    Row(Modifier.padding(top = 10.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { fun g(x: Int) = u.temp(x.toDouble()).roundToInt(); Key(c.cool, "under ${g(10)}°"); Key(c.steel, "to ${g(20)}°"); Key(c.regen, "to ${g(35)}°"); Key(c.draw, "to ${g(45)}°"); Key(c.alert, "over") }
+    Row(Modifier.padding(top = 10.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { fun g(x: Int) = u.temp(x.toDouble()).roundToInt()
+    Key(c.cool, "under ${g(10)}°"); Key(c.steel, "to ${g(20)}°"); Key(c.regen, "to ${g(35)}°"); Key(c.draw, "to ${g(45)}°"); Key(c.alert, "over") }
     val lo = t.minOf { it.value }; val hi = t.maxOf { it.value }
     val eta = Trends.minutesToWarm(st.trend)
     Stats(Triple("Coolest", f(lo), u.tempUnit), Triple("Average", f(t.map { it.value }.average()), u.tempUnit), Triple("Warmest", f(hi), u.tempUnit),
